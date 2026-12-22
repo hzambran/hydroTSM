@@ -22,7 +22,11 @@ precipQC_daily(
   checks=c(range=TRUE, duplicate=TRUE, frequency=TRUE, gap=TRUE,
            climatology=TRUE, persistence=TRUE, accumulation=TRUE,
            weekday=TRUE, spatial=!is.null(metadata), dryspell=TRUE,
-           breakpoint=TRUE),
+           breakpoint=TRUE, zero.repetition=TRUE,
+           duplicate.month=TRUE, duplicate.yearmonth=TRUE, zscore=TRUE,
+           spatiotemporal=!is.null(metadata), unique.dry=TRUE,
+           truncation=TRUE, small.gaps=TRUE, weekly.cycle=TRUE,
+           precision=TRUE),
   lower=0, upper=1825, wet.threshold=0.1,
   duplicate.min.month=20L, duplicate.min.year=300L,
   duplicate.min.nonzero=3L,
@@ -33,6 +37,15 @@ precipQC_daily(
   persistence.threshold=10, persistence.run=5L,
   weekday.min.wet=20L, weekday.alpha=0.001,
   weekday.ratio=0.5,
+  zero.completeness=0.85, zero.iqr=6,
+  sequence.max.lag=11L, sequence.min.equal=10L,
+  sequence.min.correlation=0.3, sequence.dry.threshold=0.5,
+  zscore.window=15L, zscore.z=9, zscore.min.years=10L,
+  zscore.iterations=3L, unique.min=15L,
+  unique.dry.fraction=0.995, enhanced.completeness=0.8,
+  enhanced.min.calendar.years=10L,
+  enhanced.min.consecutive.years=5L, enhanced.annual.days=255L,
+  spatiotemporal.prob=0.9999,
   spatial.days=c(1L, 3L, 7L), spatial.cr=3,
   n.neighbours=10L, max.distance=400, min.neighbours=2L,
   min.overlap=30L, min.correlation=0,
@@ -44,6 +57,10 @@ precipQC_daily(
   elevation=NULL, elevation.scale=500, max.candidates=200L,
   selection.samples=2048L, verbose=TRUE, ncores=1L,
   parallel.type=c("socket", "fork", "serial"), cluster.nodes=NULL,
+  gap.fill=FALSE, rv.radii=c(175, 275, 650),
+  rv.min.neighbours=8L, rv.max.neighbours=16L,
+  rv.wet.probability=0.5, rv.covariates=NULL,
+  rv.fill.rejected=TRUE,
   from=start(x), to=end(x)
 )
 }
@@ -61,6 +78,8 @@ must contain the identifier, longitude, and latitude fields selected by
 \code{station.id} and \code{coords}. Rows may be in any order and extra
 stations are allowed. When \code{NULL}, spatial tests retain the
 correlation-only behaviour and generated station metadata are returned.
+Reference-value gap filling requires supplied metadata and usable coordinates
+for the target and its reference stations.
 }
   \item{station.id}{
 Character string naming the metadata column that contains the column names of
@@ -89,9 +108,14 @@ difference more influence. The argument has no effect when
 Named logical vector. Any subset of \code{"range"}, \code{"climatology"},
 \code{"duplicate"}, \code{"frequency"}, \code{"gap"},
 \code{"persistence"}, \code{"accumulation"}, \code{"weekday"},
-\code{"spatial"}, \code{"dryspell"}, and \code{"breakpoint"} can be supplied
-to override the defaults. All checks except \code{"spatial"} are active by
-default; \code{"spatial"} defaults to \code{!is.null(metadata)}.
+\code{"spatial"}, \code{"dryspell"}, \code{"breakpoint"},
+\code{"zero.repetition"}, \code{"duplicate.month"},
+\code{"duplicate.yearmonth"}, \code{"zscore"},
+\code{"spatiotemporal"}, \code{"unique.dry"}, \code{"truncation"},
+\code{"small.gaps"}, \code{"weekly.cycle"}, and \code{"precision"} can be
+supplied to override the defaults. All checks except \code{"spatial"} and
+\code{"spatiotemporal"} are active by default; those two default to
+\code{!is.null(metadata)}.
 }
   \item{duplicate.min.month, duplicate.min.year, duplicate.min.nonzero}{
 Minimum complete paired month positions, complete paired year positions, and
@@ -148,6 +172,44 @@ occurrence among the seven weekdays.
 Maximum ratio of observed to expected wet days used to identify an
 under-recorded weekday after the overall weekday test is significant. It must
 be in \code{(0, 1)}.
+}
+  \item{zero.completeness, zero.iqr}{
+Minimum observed fraction for an annual zero-frequency assessment and the
+number of interquartile ranges around the climatological median used by
+SC-PREC4SA SQC-02.
+}
+  \item{sequence.max.lag, sequence.min.equal, sequence.min.correlation,
+        sequence.dry.threshold}{
+Maximum subsequent months or years examined, minimum equal paired non-dry
+daily values, minimum paired-block correlation, and depth below which values
+are treated as dry in SC-PREC4SA SQC-03 and SQC-04.
+}
+  \item{zscore.window, zscore.z, zscore.min.years, zscore.iterations}{
+Calendar-day half-window, standard-deviation multiplier, minimum distinct
+reference years, and iterative passes for SC-PREC4SA SQC-05. The paper's
+multiplier of nine is tripled internally when no more than five percent of
+finite observations are wet.
+}
+  \item{unique.min, unique.dry.fraction}{
+Minimum distinct finite values and maximum fraction below 0.5 mm/day for the
+SC-PREC4SA unique/full-dry station screen (SQC-07).
+}
+  \item{enhanced.completeness}{
+Minimum finite fraction within a year used by the enhanced small-gap and
+rounding/precision diagnostics.
+}
+  \item{enhanced.min.calendar.years, enhanced.min.consecutive.years,
+        enhanced.annual.days}{
+Eligibility controls applied before enhanced QC: required observations for
+each of the 365 non-leap calendar days, required consecutive qualifying
+years, and the number of finite days that makes a year qualify. The defaults
+reproduce the article's 10-year-per-calendar-day and five consecutive years
+with at least 255 days criteria.
+}
+  \item{spatiotemporal.prob}{
+Upper empirical probability for target--neighbour and adjacent-day
+differences in SC-PREC4SA SQC-06. Five located neighbours within
+\code{max.distance} are required.
 }
   \item{spatial.days}{
 Positive integers giving the rolling accumulation durations, in days, at
@@ -278,6 +340,33 @@ This argument is invalid with \code{parallel.type="fork"} or \code{"serial"}.
 Remote hosts require non-interactive access, compatible R installations, and
 the same hydroTSM version in a visible or shared library.
 }
+  \item{gap.fill}{
+Logical. If \code{TRUE}, missing values are filled after QC with local
+reference values (RVs). Confirmed rejected observations are also eligible
+when \code{rv.fill.rejected=TRUE}. The default \code{FALSE} performs QC only.
+}
+  \item{rv.radii}{
+Positive search radii in km used sequentially by RV gap filling. The defaults
+are the SC-PREC4SA cycles of 175, 275, and 650 km.
+}
+  \item{rv.min.neighbours, rv.max.neighbours}{
+Minimum and maximum simultaneously available reference stations for each
+target day. SC-PREC4SA used 8 and 16, respectively.
+}
+  \item{rv.wet.probability}{
+Wet-occurrence probability above which the fitted positive magnitude is used;
+otherwise the RV is zero.
+}
+  \item{rv.covariates}{
+\code{NULL} to use longitude, latitude, and the selected elevation field, or
+a character vector selecting numeric metadata fields for the local RV models.
+Rows with incomplete selected covariates cannot be targets or references.
+}
+  \item{rv.fill.rejected}{
+Logical. If \code{TRUE}, confirmed observation-level rejections are set aside
+before RV estimation and filled together with original gaps. If \code{FALSE},
+only original missing values are filled.
+}
   \item{from, to}{
 Starting and ending bounds used by \code{window} to subset \code{x} before
 validation and QC. Values must be compatible with the time-index class, lie
@@ -375,6 +464,17 @@ Relative candidate/reference comparisons are also supported by Stepanek et
   multiple evidence follows Stepanek et al. (2009). The breakpoint is
   diagnostic by default because station moves, equipment changes, and true
   climatic changes can produce similar signals.
+
+  \item \emph{SC-PREC4SA standard and enhanced QC}: annual zero frequency,
+  subsequent-month and same-month/subsequent-year duplicates, iterative
+  moving-calendar z scores, five-neighbour spatiotemporal isolation, and
+  unique/full-dry screens complement the existing tests. Enhanced diagnostics
+  assign levels 0--2 for truncation, small gaps, weekday cycles, and
+  rounding/precision. Level 2 in the first three contributes a station
+  discard reason; precision remains diagnostic, matching the paper's final
+  selection rule. Enhanced levels are assessed only after standard flags are
+  set aside and both published record-length criteria are met. See
+  \code{\link{precipQC_scprec4sa}}.
 }
 
 Convective precipitation can be genuinely local. Therefore a spatial flag by
@@ -393,6 +493,8 @@ An object of class \code{"precipQC"}, which is a list containing:
   \item \code{accepted.data}: unmodified daily series for accepted stations;
   \item \code{accepted.corrected}: accepted-station series after the requested
   correction policy;
+  \item \code{accepted.gapfilled}: accepted-station series after optional RV
+  gap filling, or \code{NULL};
   \item \code{suspicious}: one row per flagged station-time value, including
   the tests, evidence count, action, spatial estimate, and correction;
   \item \code{corrections}: an audit table of changed values;
@@ -403,7 +505,9 @@ An object of class \code{"precipQC"}, which is a list containing:
   \item \code{station.summary}: completeness, review and suspicious fractions,
   the tests associated with confirmed suspicious observations in
   \code{suspicious.tests}, breakpoint diagnostics, recommendation, and reason;
-  and
+  \item \code{enhanced}: SC-PREC4SA enhanced station diagnostic tables;
+  \item \code{gapfill}: the complete \code{\link{precipQC_rv}} audit object,
+  or \code{NULL}; and
   \item \code{breakpoint}, spatial diagnostics, neighbours, and settings.
 }
 }
@@ -453,6 +557,10 @@ missing data reconstruction using MICE on large precipitation datasets.
 Serrano-Notivoli, R. and Tejedor, E. (2021). From rain to data: a review of the
 creation of monthly and daily station-based gridded precipitation datasets.
 \emph{WIREs Water}, 8, e1555.
+
+Huerta, A., Serrano-Notivoli, R. and Broennimann, S. (2025). A serially
+complete daily precipitation dataset for South America (SC-PREC4SA).
+\emph{Scientific Data}, 12, 1006. doi:10.1038/s41597-025-05312-1.
 }
 
 \author{
@@ -462,7 +570,8 @@ Mauricio Zambrano-Bigiarini, \email{mzb.devel@gmail.com}
 \seealso{
 \code{\link{precipQC}}, \code{\link{precipQC_subdaily}},
 \code{\link{precipQC_range}}, \code{\link{precipQC_weekday}},
-\code{\link{precipQC_spatial}}, \code{\link{plot.precipQC}},
+\code{\link{precipQC_spatial}}, \code{\link{precipQC_scprec4sa}},
+\code{\link{precipQC_rv}}, \code{\link{plot.precipQC}},
 \code{\link[zoo]{zoo}}
 }
 

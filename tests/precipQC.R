@@ -30,14 +30,17 @@ metadata <- data.frame(
 
 daily.qc <- precipQC_daily(
   daily, metadata=metadata, min.years=0, max.suspicious=1,
-  max.distance=1000, correction="set_na", elevation="elevation"
+  max.distance=1000, correction="set_na", elevation="elevation",
+  checks=c(truncation=FALSE, small.gaps=FALSE,
+           weekly.cycle=FALSE, precision=FALSE)
 )
 
 required.components <- c(
   "accepted.metadata", "discarded.metadata", "accepted.data",
   "accepted.corrected", "suspicious", "corrections", "flags",
   "flag.count", "rejected", "station.summary", "breakpoint",
-  "spatial.estimate", "spatial.score", "neighbours", "settings"
+  "spatial.estimate", "spatial.score", "neighbours", "settings",
+  "enhanced", "gapfill", "accepted.gapfilled"
 )
 
 stopifnot(
@@ -65,7 +68,10 @@ no.checks <- c(
   range=FALSE, duplicate=FALSE, frequency=FALSE, gap=FALSE,
   climatology=FALSE, persistence=FALSE,
   accumulation=FALSE, weekday=FALSE, spatial=FALSE, dryspell=FALSE,
-  breakpoint=FALSE
+  breakpoint=FALSE, zero.repetition=FALSE, duplicate.month=FALSE,
+  duplicate.yearmonth=FALSE, zscore=FALSE, spatiotemporal=FALSE,
+  unique.dry=FALSE, truncation=FALSE, small.gaps=FALSE,
+  weekly.cycle=FALSE, precision=FALSE
 )
 daily.none <- precipQC_daily(
   daily[, 1:2], metadata=metadata[1:2, ], checks=no.checks,
@@ -211,6 +217,78 @@ stopifnot(
   is.data.frame(breakpoints),
   all(c("indicator", "n.indicators") %in% names(breakpoints)),
   NROW(breakpoints) == NCOL(daily)
+)
+
+# SC-PREC4SA standard and enhanced tests remain independently auditable.
+sc.dates <- seq(as.Date("2016-01-01"), as.Date("2020-12-31"), by="day")
+sc.values <- rep(c(0, 1), length.out=length(sc.dates))
+sc.values[format(sc.dates, "%Y") == "2020"] <- 0
+sc.data <- zoo::zoo(sc.values, sc.dates)
+zero.repetition <- precipQC_zero_repetition(sc.data)
+stopifnot(
+  any(zero.repetition[format(sc.dates, "%Y") == "2020", 1]),
+  !any(zero.repetition[format(sc.dates, "%Y") == "2019", 1])
+)
+
+sequence.dates <- seq(as.Date("2020-01-01"),
+                      as.Date("2020-02-29"), by="day")
+sequence.values <- c(seq_len(31), seq_len(29))
+sequence.data <- zoo::zoo(sequence.values, sequence.dates)
+sequence.flags <- precipQC_duplicate_sequence(
+  sequence.data, mode="subsequent_month"
+)
+stopifnot(sum(sequence.flags) == 58L)
+
+zscore.dates <- seq(as.Date("2000-01-01"),
+                    as.Date("2011-12-31"), by="day")
+zscore.values <- rep(1, length(zscore.dates))
+zscore.target <- which(zscore.dates == as.Date("2011-07-15"))
+zscore.values[zscore.target] <- 1000
+zscore.flags <- precipQC_zscore(zoo::zoo(zscore.values, zscore.dates))
+unique.flags <- precipQC_unique_dry(
+  zoo::zoo(rep(1, length(zscore.dates)), zscore.dates)
+)
+enhanced.tests <- list(
+  truncation=precipQC_truncation(zoo::zoo(zscore.values, zscore.dates)),
+  small.gaps=precipQC_small_gaps(zoo::zoo(zscore.values, zscore.dates)),
+  weekly=precipQC_weekly_cycle(zoo::zoo(zscore.values, zscore.dates)),
+  precision=precipQC_precision(zoo::zoo(zscore.values, zscore.dates))
+)
+stopifnot(
+  isTRUE(zscore.flags[zscore.target, 1]), all(unique.flags),
+  all(vapply(enhanced.tests, is.data.frame, logical(1))),
+  all(vapply(enhanced.tests, function(z)
+    all(c("station", "level", "assessed") %in% names(z)), logical(1)))
+)
+
+# RV filling preserves observations and returns complete provenance.
+rv.dates <- seq(as.Date("2020-01-01"), by="day", length.out=60)
+rv.values <- outer(seq_along(rv.dates), seq_len(9), function(day, station)
+  pmax(0, day / 20 + station / 10))
+colnames(rv.values) <- paste0("R", seq_len(9))
+rv.values[20, "R1"] <- NA_real_
+rv.data <- zoo::zoo(rv.values, rv.dates)
+rv.metadata <- data.frame(
+  station=colnames(rv.data), lon=seq(-71, -70.2, length.out=9),
+  lat=rep(-33, 9), elevation=seq(100, 900, by=100)
+)
+rv <- precipQC_rv(
+  rv.data, rv.metadata, elevation="elevation", radii=100,
+  min.neighbours=3L, max.neighbours=8L
+)
+rv.qc <- precipQC(
+  rv.data, metadata=rv.metadata, elevation="elevation",
+  checks=no.checks, gap.fill=TRUE, rv.radii=100,
+  rv.min.neighbours=3L, rv.max.neighbours=8L,
+  min.years=0, max.missing=1, max.suspicious=1, verbose=FALSE
+)
+stopifnot(
+  inherits(rv, "precipQC_rv"), is.finite(rv$filled[20, "R1"]),
+  is.finite(rv$prediction[20, "R1"]), rv$n.references[20, "R1"] >= 3L,
+  identical(rv$filled[-20, "R1"], rv.data[-20, "R1"]),
+  inherits(rv.qc$gapfill, "precipQC_rv"),
+  is.finite(rv.qc$accepted.gapfilled[20, "R1"]),
+  is.null(rv.qc$enhanced)
 )
 
 rank.dates <- seq(as.Date("2020-01-01"), by="day", length.out=90)
@@ -419,10 +497,15 @@ subdaily.wrapper <- precipQC(
   max.missing=1, max.suspicious=1,
   from=subdaily.times[25], to=subdaily.times[120]
 )
+invalid.subdaily.gapfill <- try(
+  precipQC(subdaily[, 1:2], metadata=metadata[1:2, ],
+           checks=subdaily.no.checks, gap.fill=TRUE), silent=TRUE
+)
 stopifnot(
   identical(subdaily.wrapper$settings$resolution, "subdaily"),
   identical(start(subdaily.wrapper$accepted.data), subdaily.times[25]),
-  identical(end(subdaily.wrapper$accepted.data), subdaily.times[120])
+  identical(end(subdaily.wrapper$accepted.data), subdaily.times[120]),
+  inherits(invalid.subdaily.gapfill, "try-error")
 )
 
 # Verify sub-daily dispatch/stage messages and direct quiet execution.
@@ -492,7 +575,11 @@ stopifnot(inherits(invalid.subdaily, "try-error"),
 parallel.checks <- c(
   range=TRUE, duplicate=FALSE, frequency=FALSE, gap=FALSE,
   climatology=FALSE, persistence=TRUE, accumulation=FALSE,
-  weekday=FALSE, spatial=TRUE, dryspell=FALSE, breakpoint=FALSE
+  weekday=FALSE, spatial=TRUE, dryspell=FALSE, breakpoint=FALSE,
+  zero.repetition=FALSE, duplicate.month=FALSE,
+  duplicate.yearmonth=FALSE, zscore=FALSE, spatiotemporal=FALSE,
+  unique.dry=FALSE, truncation=FALSE, small.gaps=FALSE,
+  weekly.cycle=FALSE, precision=FALSE
 )
 parallel.serial <- precipQC_daily(
   daily[1:120, ], checks=parallel.checks, min.overlap=30,

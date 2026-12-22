@@ -57,6 +57,13 @@ its recommendation \code{reason}. Review-only flags are not included. These
 diagnostics are also propagated to \code{accepted.metadata} and
 \code{discarded.metadata}.
 
+Daily results also contain \code{enhanced}, with SC-PREC4SA station-level
+diagnostic tables. The corresponding \code{*.level} columns and
+\code{enhanced.level2.tests} are copied to \code{station.summary} and station
+metadata. When RV gap filling was requested, \code{gapfill} preserves every
+prediction diagnostic and \code{accepted.gapfilled} contains the accepted
+filled series; neither component is written to disk.
+
 Because an unquoted hyphen is the subtraction operator in R, use
 \code{?precipQC_class}, \code{?`precipQC-class`}, or
 \code{help("precipQC-class")} to open this page.
@@ -75,7 +82,7 @@ Mauricio Zambrano-Bigiarini, \email{mzb.devel@gmail.com}
 \seealso{
 \code{\link{precipQC}}, \code{\link{precipQC_daily}},
 \code{\link{precipQC_subdaily}},
-\code{\link{precipQC_range}}
+\code{\link{precipQC_range}}, \code{\link{precipQC_rv}}
 }
 
 \keyword{hplot}

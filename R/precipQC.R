@@ -265,7 +265,9 @@
                              discard.breakpoint, spatial.estimate,
                              spatial.score, neighbours, resolution,
                              settings, object.class="precipQC",
-                             report.suspicious.tests=TRUE) {
+                             report.suspicious.tests=TRUE,
+                             station.tests=NULL,
+                             discard.station.tests=character()) {
 
   correction <- match.arg(correction, c("none", "set_na", "spatial"))
   min.evidence <- .precipQC_check_positive_integer(min.evidence,
@@ -353,9 +355,43 @@
 
   bp <- breakpoint[match(prepared$stations, breakpoint$station),,
                    drop=FALSE]
+  station.diagnostics <- NULL
+  station.level2.tests <- rep(NA_character_, length(prepared$stations))
+  station.discard <- rep(FALSE, length(prepared$stations))
+  if (!is.null(station.tests)) {
+    if (!is.list(station.tests) || is.null(names(station.tests)) ||
+        any(!nzchar(names(station.tests))) || anyDuplicated(names(station.tests)))
+      stop("Invalid internal argument: 'station.tests' must be a named list !")
+    diagnostics <- vector("list", length(station.tests))
+    for (i in seq_along(station.tests)) {
+      test.name <- names(station.tests)[i]
+      diagnostic <- station.tests[[i]]
+      if (!is.data.frame(diagnostic) ||
+          !all(c("station", "level") %in% names(diagnostic)))
+        stop("Invalid internal station diagnostic: '", test.name, "' !")
+      diagnostic <- diagnostic[match(prepared$stations,
+                                     diagnostic$station), , drop=FALSE]
+      if (anyNA(diagnostic$station))
+        stop("Invalid internal station diagnostic alignment: '",
+             test.name, "' !")
+      level2 <- diagnostic$level == 2L
+      for (j in which(level2)) {
+        station.level2.tests[j] <- paste(
+          c(if (!is.na(station.level2.tests[j])) station.level2.tests[j],
+            test.name), collapse=", "
+        )
+      }
+      if (test.name %in% discard.station.tests)
+        station.discard <- station.discard | level2
+      keep <- setdiff(names(diagnostic), "station")
+      diagnostics[[i]] <- diagnostic[, keep, drop=FALSE]
+      names(diagnostics[[i]]) <- paste0(test.name, ".", keep)
+    }
+    station.diagnostics <- do.call(cbind, diagnostics)
+  }
   accept <- missing.percent <= max.missing &
             suspicious.percent <= max.suspicious &
-            record.years >= min.years
+            record.years >= min.years & !station.discard
   if (discard.breakpoint)
     accept <- accept & !bp$flagged
 
@@ -375,6 +411,9 @@
       why <- c(why, "record is shorter than required")
     if (discard.breakpoint && isTRUE(bp$flagged[j]))
       why <- c(why, "large statistically significant breakpoint")
+    if (station.discard[j])
+      why <- c(why, paste0("SC-PREC4SA enhanced QC level 2 (tests: ",
+                          station.level2.tests[j], ")"))
     reasons[j] <- if (length(why) == 0L) "within acceptance limits" else
                   paste(why, collapse="; ")
   }
@@ -401,6 +440,10 @@
   )
   if (report.suspicious.tests)
     station.summary$suspicious.tests <- suspicious.tests
+  if (!is.null(station.diagnostics))
+    station.summary <- cbind(station.summary, station.diagnostics)
+  if (!is.null(station.tests))
+    station.summary$enhanced.level2.tests <- station.level2.tests
 
   metadata <- prepared$metadata
   diagnostics <- station.summary[, setdiff(names(station.summary), "station"),
@@ -546,6 +589,62 @@
       alpha=parameters$weekday.alpha,
       underreporting.ratio=parameters$weekday.ratio
     )
+  if (checks["zero.repetition"])
+    flags$zero_repetition <- precipQC_zero_repetition(
+      x, completeness=parameters$zero.completeness,
+      iqr.factor=parameters$zero.iqr,
+      wet.threshold=parameters$wet.threshold
+    )
+  if (checks["duplicate.month"])
+    flags$duplicate_month <- precipQC_duplicate_sequence(
+      x, mode="subsequent_month", max.lag=parameters$sequence.max.lag,
+      min.equal=parameters$sequence.min.equal,
+      min.correlation=parameters$sequence.min.correlation,
+      dry.threshold=parameters$sequence.dry.threshold
+    )
+  if (checks["duplicate.yearmonth"])
+    flags$duplicate_yearmonth <- precipQC_duplicate_sequence(
+      x, mode="subsequent_year_month",
+      max.lag=parameters$sequence.max.lag,
+      min.equal=parameters$sequence.min.equal,
+      min.correlation=parameters$sequence.min.correlation,
+      dry.threshold=parameters$sequence.dry.threshold
+    )
+  if (checks["zscore"])
+    flags$zscore <- precipQC_zscore(
+      x, window=parameters$zscore.window, z=parameters$zscore.z,
+      min.years=parameters$zscore.min.years,
+      iterations=parameters$zscore.iterations,
+      wet.threshold=parameters$wet.threshold
+    )
+  if (checks["unique.dry"])
+    flags$unique_dry <- precipQC_unique_dry(
+      x, min.unique=parameters$unique.min,
+      dry.fraction=parameters$unique.dry.fraction,
+      wet.threshold=parameters$wet.threshold
+    )
+
+  # Keep enhanced checks as station-level levels rather than point flags.
+  enhanced <- list()
+  if (checks["truncation"])
+    enhanced$truncation <- precipQC_truncation(
+      x, wet.threshold=parameters$wet.threshold
+    )
+  if (checks["small.gaps"])
+    enhanced$small_gaps <- precipQC_small_gaps(
+      x, completeness=parameters$enhanced.completeness,
+      wet.threshold=parameters$wet.threshold
+    )
+  if (checks["weekly.cycle"])
+    enhanced$weekly_cycle <- precipQC_weekly_cycle(
+      x, wet.threshold=parameters$wet.threshold
+    )
+  if (checks["precision"])
+    enhanced$precision <- precipQC_precision(
+      x, completeness=parameters$enhanced.completeness,
+      wet.threshold=parameters$wet.threshold
+    )
+  if (length(enhanced) == 0L) enhanced <- NULL
 
   # Keep homogeneity diagnostics aligned with the same station subset.
   breakpoint <- if (checks["breakpoint"]) {
@@ -554,7 +653,7 @@
     .precipQC_empty_breakpoint(colnames(x))
   }
 
-  list(flags=flags, breakpoint=breakpoint)
+  list(flags=flags, breakpoint=breakpoint, enhanced=enhanced)
 
 } # '.precipQC_daily_station_part' END
 
@@ -630,7 +729,11 @@ precipQC_daily <- function(
   checks=c(range=TRUE, duplicate=TRUE, frequency=TRUE, gap=TRUE,
            climatology=TRUE, persistence=TRUE, accumulation=TRUE,
            weekday=TRUE, spatial=!is.null(metadata), dryspell=TRUE,
-           breakpoint=TRUE),
+           breakpoint=TRUE, zero.repetition=TRUE,
+           duplicate.month=TRUE, duplicate.yearmonth=TRUE, zscore=TRUE,
+           spatiotemporal=!is.null(metadata), unique.dry=TRUE,
+           truncation=TRUE, small.gaps=TRUE, weekly.cycle=TRUE,
+           precision=TRUE),
   lower=0, upper=1825, wet.threshold=0.1,
   duplicate.min.month=20L, duplicate.min.year=300L,
   duplicate.min.nonzero=3L,
@@ -641,6 +744,15 @@ precipQC_daily <- function(
   persistence.threshold=10, persistence.run=5L,
   weekday.min.wet=20L, weekday.alpha=0.001,
   weekday.ratio=0.5,
+  zero.completeness=0.85, zero.iqr=6,
+  sequence.max.lag=11L, sequence.min.equal=10L,
+  sequence.min.correlation=0.3, sequence.dry.threshold=0.5,
+  zscore.window=15L, zscore.z=9, zscore.min.years=10L,
+  zscore.iterations=3L, unique.min=15L,
+  unique.dry.fraction=0.995, enhanced.completeness=0.8,
+  enhanced.min.calendar.years=10L,
+  enhanced.min.consecutive.years=5L, enhanced.annual.days=255L,
+  spatiotemporal.prob=0.9999,
   spatial.days=c(1L, 3L, 7L), spatial.cr=3,
   n.neighbours=10L, max.distance=400, min.neighbours=2L,
   min.overlap=30L, min.correlation=0,
@@ -652,6 +764,10 @@ precipQC_daily <- function(
   elevation=NULL, elevation.scale=500, max.candidates=200L,
   selection.samples=2048L, verbose=TRUE, ncores=1L,
   parallel.type=c("socket", "fork", "serial"), cluster.nodes=NULL,
+  gap.fill=FALSE, rv.radii=c(175, 275, 650),
+  rv.min.neighbours=8L, rv.max.neighbours=16L,
+  rv.wet.probability=0.5, rv.covariates=NULL,
+  rv.fill.rejected=TRUE,
   from=start(x), to=end(x)) {
 
   # Validate controls before emitting any informational output.
@@ -662,7 +778,11 @@ precipQC_daily <- function(
   defaults <- c(range=TRUE, duplicate=TRUE, frequency=TRUE, gap=TRUE,
                 climatology=TRUE, persistence=TRUE, accumulation=TRUE,
                 weekday=TRUE, spatial=!is.null(metadata), dryspell=TRUE,
-                breakpoint=TRUE)
+                breakpoint=TRUE, zero.repetition=TRUE,
+                duplicate.month=TRUE, duplicate.yearmonth=TRUE, zscore=TRUE,
+                spatiotemporal=!is.null(metadata), unique.dry=TRUE,
+                truncation=TRUE, small.gaps=TRUE, weekly.cycle=TRUE,
+                precision=TRUE)
   checks <- .precipQC_checks(checks, defaults)
   prepared <- .precipQC_validate_common(
     x, metadata, station.id, coords, "daily", elevation=elevation
@@ -703,6 +823,19 @@ precipQC_daily <- function(
     .precipQC_progress(verbose, "Running weekday false-zero check ...")
   if (checks["breakpoint"])
     .precipQC_progress(verbose, "Running homogeneity-breakpoint check ...")
+  if (checks["zero.repetition"])
+    .precipQC_progress(verbose, "Running SC-PREC4SA zero-repetition check ...")
+  if (checks["duplicate.month"])
+    .precipQC_progress(verbose, "Running SC-PREC4SA subsequent-month duplicate check ...")
+  if (checks["duplicate.yearmonth"])
+    .precipQC_progress(verbose, "Running SC-PREC4SA year-month duplicate check ...")
+  if (checks["zscore"])
+    .precipQC_progress(verbose, "Running SC-PREC4SA iterative z-score check ...")
+  if (checks["unique.dry"])
+    .precipQC_progress(verbose, "Running SC-PREC4SA unique/dry-value check ...")
+  if (any(checks[c("truncation", "small.gaps", "weekly.cycle",
+                   "precision")]))
+    .precipQC_progress(verbose, "Running SC-PREC4SA enhanced station diagnostics ...")
 
   # Distribute all station-local checks in balanced column chunks.
   parameters <- list(
@@ -719,7 +852,17 @@ precipQC_daily <- function(
     persistence.threshold=persistence.threshold,
     persistence.run=persistence.run,
     weekday.min.wet=weekday.min.wet, weekday.alpha=weekday.alpha,
-    weekday.ratio=weekday.ratio
+    weekday.ratio=weekday.ratio,
+    zero.completeness=zero.completeness, zero.iqr=zero.iqr,
+    sequence.max.lag=sequence.max.lag,
+    sequence.min.equal=sequence.min.equal,
+    sequence.min.correlation=sequence.min.correlation,
+    sequence.dry.threshold=sequence.dry.threshold,
+    zscore.window=zscore.window, zscore.z=zscore.z,
+    zscore.min.years=zscore.min.years,
+    zscore.iterations=zscore.iterations, unique.min=unique.min,
+    unique.dry.fraction=unique.dry.fraction,
+    enhanced.completeness=enhanced.completeness
   )
   parts <- .QC_parallel_parts(prepared$x, backend)
   local <- .QC_parallel_apply(
@@ -729,6 +872,7 @@ precipQC_daily <- function(
   local <- .QC_combine_station_results(local, prepared$x)
   flags <- c(flags, local$flags)
   breakpoint <- local$breakpoint
+  enhanced <- local$enhanced
   if (checks["spatial"]) {
     if (NCOL(prepared$values) < 3L) {
       warning("Spatial checks require at least three station columns; the spatial check was skipped.")
@@ -769,6 +913,45 @@ precipQC_daily <- function(
       neighbours=spatial.neighbours, backend=backend
     )
   }
+  if (checks["spatiotemporal"]) {
+    .precipQC_progress(verbose,
+                       "Running SC-PREC4SA spatiotemporal-isolation check ...")
+    isolated <- .precipQC_spatiotemporal_core(
+      prepared$x, metadata, prepared$station.id, coords, 5L, max.distance,
+      spatiotemporal.prob, backend
+    )
+    flags$spatiotemporal <- isolated$flags
+  }
+  if (!is.null(enhanced)) {
+    # Apply enhanced QC only to records meeting the paper's two length criteria.
+    standard.names <- c("persistence", "zero_repetition",
+                        "duplicate_month", "duplicate_yearmonth", "zscore",
+                        "spatiotemporal", "unique_dry")
+    standard.flags <- flags[intersect(standard.names, names(flags))]
+    eligibility <- precipQC_enhanced_eligibility(
+      prepared$x, flags=standard.flags,
+      min.calendar.years=enhanced.min.calendar.years,
+      min.consecutive.years=enhanced.min.consecutive.years,
+      annual.days=enhanced.annual.days
+    )
+    for (name in names(enhanced)) {
+      eligible <- eligibility$eligible[
+        match(enhanced[[name]]$station, eligibility$station)]
+      enhanced[[name]]$eligible <- eligible
+      enhanced[[name]]$level[!eligible] <- 0L
+      enhanced[[name]]$assessed[!eligible] <- FALSE
+    }
+    enhanced$eligibility <- data.frame(
+      station=eligibility$station, level=0L, assessed=TRUE,
+      eligible=eligibility$eligible,
+      calendar.days=eligibility$calendar.days,
+      longest.complete.run=eligibility$longest.complete.run,
+      stringsAsFactors=FALSE
+    )
+  }
+  gap.fill <- .precipQC_validate_logical(gap.fill, "gap.fill")
+  rv.fill.rejected <- .precipQC_validate_logical(rv.fill.rejected,
+                                                  "rv.fill.rejected")
   settings <- list(resolution="daily", checks=checks, lower=lower,
                    upper=upper, wet.threshold=wet.threshold,
                    duplicate.min.month=duplicate.min.month,
@@ -778,6 +961,22 @@ precipQC_daily <- function(
                    frequency.min.samples=frequency.min.samples,
                    gap.threshold=gap.threshold,
                    gap.min.samples=gap.min.samples,
+                   zero.completeness=zero.completeness, zero.iqr=zero.iqr,
+                   sequence.max.lag=sequence.max.lag,
+                   sequence.min.equal=sequence.min.equal,
+                   sequence.min.correlation=sequence.min.correlation,
+                   sequence.dry.threshold=sequence.dry.threshold,
+                   zscore.window=zscore.window, zscore.z=zscore.z,
+                   zscore.min.years=zscore.min.years,
+                   zscore.iterations=zscore.iterations,
+                   unique.min=unique.min,
+                   unique.dry.fraction=unique.dry.fraction,
+                   enhanced.completeness=enhanced.completeness,
+                   enhanced.min.calendar.years=enhanced.min.calendar.years,
+                   enhanced.min.consecutive.years=
+                     enhanced.min.consecutive.years,
+                   enhanced.annual.days=enhanced.annual.days,
+                   spatiotemporal.prob=spatiotemporal.prob,
                    weekday.min.wet=weekday.min.wet,
                    weekday.alpha=weekday.alpha,
                    weekday.ratio=weekday.ratio,
@@ -791,6 +990,12 @@ precipQC_daily <- function(
                    verbose=verbose, ncores=backend$nworkers,
                    parallel.type=backend$type,
                    cluster.nodes=backend$nodes,
+                   gap.fill=gap.fill, rv.radii=rv.radii,
+                   rv.min.neighbours=rv.min.neighbours,
+                   rv.max.neighbours=rv.max.neighbours,
+                   rv.wet.probability=rv.wet.probability,
+                   rv.covariates=rv.covariates,
+                   rv.fill.rejected=rv.fill.rejected,
                    from=start(prepared$x), to=end(prepared$x))
 
   # Combine test evidence only after all enabled checks have completed.
@@ -800,10 +1005,37 @@ precipQC_daily <- function(
     prepared, flags, breakpoint, correction, max.missing, max.suspicious,
     min.years, min.evidence,
     hard.tests=c("range", "duplicate", "frequency", "gap",
-                 "persistence", "accumulation", "dryspell"),
+                 "persistence", "accumulation", "dryspell",
+                 "zero_repetition", "duplicate_month",
+                 "duplicate_yearmonth", "zscore", "spatiotemporal",
+                 "unique_dry"),
     discard.breakpoint, spatial.estimate, spatial.score, neighbours,
-    "daily", settings
+    "daily", settings, station.tests=enhanced,
+    discard.station.tests=c("truncation", "small_gaps", "weekly_cycle")
   )
+
+  # Optionally fill original gaps and confirmed rejected observations with RVs.
+  out[c("enhanced", "gapfill", "accepted.gapfilled")] <-
+    list(enhanced, NULL, NULL)
+  if (gap.fill) {
+    if (is.null(metadata))
+      stop("Invalid argument: 'metadata' is required when 'gap.fill=TRUE' !")
+    .precipQC_progress(verbose,
+                       "Gap-filling with SC-PREC4SA reference values ...")
+    rv.values <- prepared$values
+    if (rv.fill.rejected)
+      rv.values[.precipQC_matrix(out$rejected, allow.logical=TRUE)] <- NA_real_
+    rv.input <- zoo::zoo(rv.values, prepared$datetimes)
+    rv <- .precipQC_rv_core(
+      rv.input, metadata, prepared$station.id, coords, elevation,
+      rv.covariates, rv.radii, rv.min.neighbours, rv.max.neighbours,
+      wet.threshold, rv.wet.probability, is.na(rv.values), backend
+    )
+    class(rv) <- c("precipQC_rv", "list")
+    accepted <- which(out$station.summary$recommendation == "accept")
+    out$gapfill <- rv
+    out$accepted.gapfilled <- rv$filled[, accepted, drop=FALSE]
+  }
 
   # Close with a concise summary useful in interactive and batch logs.
   .precipQC_progress(
@@ -1016,13 +1248,14 @@ precipQC <- function(x, metadata=NULL, station.id="station",
                      coords=c("lon", "lat"), ...,
                    elevation=NULL, elevation.scale=500,
                    max.candidates=200L, selection.samples=2048L,
-                   verbose=TRUE,
+                   gap.fill=FALSE, verbose=TRUE,
                      ncores=1L,
                      parallel.type=c("socket", "fork", "serial"),
                      cluster.nodes=NULL, from=start(x), to=end(x)) {
 
   # Validate verbosity at the dispatch boundary for consistent errors.
   verbose <- .precipQC_validate_logical(verbose, "verbose")
+  gap.fill <- .precipQC_validate_logical(gap.fill, "gap.fill")
   if (!zoo::is.zoo(x))
     stop("Invalid argument: 'x' must be a zoo object !")
 
@@ -1042,12 +1275,14 @@ precipQC <- function(x, metadata=NULL, station.id="station",
       x, metadata=metadata, station.id=station.id, coords=coords, ...,
       elevation=elevation, elevation.scale=elevation.scale,
       max.candidates=max.candidates, selection.samples=selection.samples,
-      verbose=verbose,
+      gap.fill=gap.fill, verbose=verbose,
       ncores=ncores, parallel.type=parallel.type,
       cluster.nodes=cluster.nodes
     ))
   }
   if (frequency %in% c("minute", "hourly")) {
+    if (gap.fill)
+      stop("Invalid argument: RV gap filling is currently available only for daily precipitation; use 'gap.fill=FALSE' for sub-daily data !")
     .precipQC_progress(verbose, "Detected ", frequency,
                        " data; dispatching to precipQC_subdaily() ...")
     return(precipQC_subdaily(

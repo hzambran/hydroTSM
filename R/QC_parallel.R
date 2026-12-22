@@ -234,7 +234,20 @@
   breakpoint <- do.call(rbind, lapply(parts, `[[`, "breakpoint"))
   rownames(breakpoint) <- NULL
 
-  list(flags=flags, breakpoint=breakpoint)
+  # Enhanced station diagnostics are optional for non-precipitation workflows.
+  enhanced <- NULL
+  if (all(vapply(parts, function(part) !is.null(part$enhanced), logical(1)))) {
+    test.names <- names(parts[[1L]]$enhanced)
+    enhanced <- stats::setNames(vector("list", length(test.names)),
+                                test.names)
+    for (name in test.names) {
+      enhanced[[name]] <- do.call(rbind, lapply(parts, function(part)
+        part$enhanced[[name]]))
+      rownames(enhanced[[name]]) <- NULL
+    }
+  }
+
+  list(flags=flags, breakpoint=breakpoint, enhanced=enhanced)
 
 } # '.QC_combine_station_results' END
 

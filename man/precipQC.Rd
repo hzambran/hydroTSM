@@ -20,7 +20,7 @@ precipQC(
   x, metadata=NULL, station.id="station", coords=c("lon", "lat"), ...,
   elevation=NULL, elevation.scale=500,
   max.candidates=200L, selection.samples=2048L,
-  verbose=TRUE, ncores=1L,
+  gap.fill=FALSE, verbose=TRUE, ncores=1L,
   parallel.type=c("socket", "fork", "serial"), cluster.nodes=NULL,
   from=start(x), to=end(x)
 )
@@ -46,6 +46,12 @@ be confirmed as suspicious before a station is recommended for discard; see
   \item{max.candidates, selection.samples}{
 Scalability controls passed to the selected workflow. See
 \code{\link{precipQC_daily}}.
+}
+  \item{gap.fill}{
+Logical. If \code{TRUE} and daily data are detected, the selected QC workflow
+also fills gaps with \code{\link{precipQC_rv}} after quality control. Metadata
+with coordinates are required. RV gap filling is not applied to sub-daily
+data, for which \code{gap.fill=TRUE} is an error.
 }
   \item{verbose}{
 Logical. If \code{TRUE}, informative messages report the detected frequency,
@@ -88,6 +94,10 @@ redirecting returned values.
 The default \code{ncores=1L} is serial and preserves the historical behaviour.
 When \code{checks} is not supplied through \code{...}, spatial QC is enabled
 by default only when \code{metadata} is supplied.
+Gap filling is opt-in and does not alter \code{accepted.data} or
+\code{accepted.corrected}; its complete audit output is returned in
+\code{gapfill}, and the filled accepted-station series is returned in
+\code{accepted.gapfilled}.
 Spatial QC caches compact geographic/elevation candidate lists and symmetric
 pair statistics, reuses one precipitation neighbour graph across accumulation
 scales and the dry-spell check, and processes station-time calculations in
@@ -107,7 +117,8 @@ Mauricio Zambrano-Bigiarini, \email{mzb.devel@gmail.com}
 
 \seealso{
 \code{\link{sfreq}}, \code{\link{precipQC_daily}},
-\code{\link{precipQC_subdaily}}, \code{\link{plot.precipQC}}
+\code{\link{precipQC_subdaily}}, \code{\link{precipQC_rv}},
+\code{\link{plot.precipQC}}
 }
 
 \examples{

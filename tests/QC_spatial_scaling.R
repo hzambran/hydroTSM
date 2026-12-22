@@ -171,7 +171,11 @@ precipitation.workflow <- precipQC(
   small.precipitation,
   checks=c(range=FALSE, duplicate=FALSE, frequency=FALSE, gap=FALSE,
            climatology=FALSE, persistence=FALSE, accumulation=FALSE,
-           weekday=FALSE, spatial=TRUE, dryspell=FALSE, breakpoint=FALSE),
+           weekday=FALSE, spatial=TRUE, dryspell=FALSE, breakpoint=FALSE,
+           zero.repetition=FALSE, duplicate.month=FALSE,
+           duplicate.yearmonth=FALSE, zscore=FALSE,
+           spatiotemporal=FALSE, unique.dry=FALSE, truncation=FALSE,
+           small.gaps=FALSE, weekly.cycle=FALSE, precision=FALSE),
   spatial.days=1L, n.neighbours=3L, min.overlap=20L,
   max.candidates=3L, selection.samples=20L,
   min.years=0, verbose=FALSE

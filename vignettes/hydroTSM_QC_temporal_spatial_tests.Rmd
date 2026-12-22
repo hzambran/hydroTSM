@@ -61,6 +61,9 @@ that test.
 | Copied month/year blocks | Yes | — | Yes | — | Yes | — |
 | Clustered frequent values | Yes | — | — | — | — | — |
 | Distribution gap | Yes | — | — | — | — | — |
+| SC-PREC4SA standard screens | Yes | — | — | — | — | — |
+| SC-PREC4SA enhanced station diagnostics | Yes | — | — | — | — | — |
+| Reference-value gap filling | Optional | — | — | — | — | — |
 | Missing-interval gap | — | — | — | — | Yes | Yes |
 | Seasonal climatology | Yes | Yes | Yes | Yes | Yes | Yes |
 | Persistence or flat line | Yes | Yes | Yes | Yes | Yes | Yes |
@@ -156,9 +159,46 @@ neighbour-consistency checks used in operational rain-gauge QC
 | `gap` — `precipQC_gap()` | A gap of at least 300 mm in a calendar-month wet-value distribution | Values in the separated upper tail above the first large distribution gap [@durre2010]. |
 | `climatology` — `precipQC_climatology()` | 15-day circular day-of-year window; probability 0.999; robust score 8; at least 30 samples | Upper extremes beyond both an empirical quantile and a robust iterative `log1p` median/MAD limit. |
 | `persistence` — `precipQC_persistence()` | Five identical consecutive values of at least 10 mm d\(^{-1}\) | Repeated high values consistent with stuck, copied, or artificial reports. |
+| `zero.repetition` — `precipQC_zero_repetition()` | At least 85% complete station-years; annual zero frequency beyond the median \(\pm\) 6 IQR | Anomalous station-years with too many or too few exact zeros (SC-PREC4SA SQC-02) [@huerta2025]. |
+| `duplicate.month` / `duplicate.yearmonth` — `precipQC_duplicate_sequence()` | Up to 11 subsequent months or years; correlation at least 0.3; at least 10 equal non-dry pairs | Repeated sequences in adjacent months or the same month of later years (SQC-03/04) [@huerta2025]. |
+| `zscore` — `precipQC_zscore()` | Centred \(\pm 15\)-day calendar window; at least 10 years; 9 SD; three passes | Iterative upper outliers, with the limit tripled for very dry stations (SQC-05) [@huerta2025]. |
+| `spatiotemporal` — `precipQC_spatiotemporal()` | Five nearest located neighbours within `max.distance`; 99.99th percentile spatial and adjacent-day differences | Values isolated from all five neighbours and from both adjacent target days (SQC-06) [@huerta2025]. |
+| `unique.dry` — `precipQC_unique_dry()` | Fewer than 15 unique values or more than 99.5% below 0.5 mm d\(^{-1}\) | Pathological low-information stations in climates with more than 5% wet observations (SQC-07) [@huerta2025]. |
 | `accumulation` — `precipQC_accumulation()` | Candidate exceeds twice the station mean wet-day depth and follows a missing previous day | A multi-day amount plausibly assigned to one daily timestamp. It is a candidate flag, not proof of accumulation. |
 | `weekday` — `precipQC_weekday()` | At least 20 wet days in a station-year; chi-squared `alpha=0.001`; observed/expected ratio at most 0.5 | Dry reports on a strongly under-recorded weekday, targeting systematic false zeros in manually observed networks [@estevez2022]. |
 | `breakpoint` — `precipQC_breakpoint()` | Pettitt tests on annual total, wet-day count, maximum, and extreme-day count; Holm adjustment | A station-level homogeneity change. It is diagnostic and does not discard a station unless `discard.breakpoint=TRUE` [@stepanek2009]. |
+
+The SC-PREC4SA enhanced checks `truncation`, `small.gaps`, `weekly.cycle`,
+and `precision` return station levels 0, 1, or 2 rather than point flags
+[@huerta2025]. Level 2 in the first three contributes an explicit station
+discard reason and is listed in `station.summary$enhanced.level2.tests`;
+precision remains diagnostic, following the article's final selection rule.
+Before these levels are used, standard-QC flags are set aside and a station
+must have at least ten observations for each of the 365 non-leap calendar days
+and five consecutive years with at least 255 finite days. Ineligible stations
+have enhanced `assessed=FALSE` and are not discarded by those diagnostics. The
+full per-test and eligibility tables are retained in `result$enhanced`.
+
+#### Optional reference-value gap filling
+
+Set `gap.fill=TRUE` in `precipQC()` or `precipQC_daily()` to estimate local
+reference values after QC. The dependency-light implementation uses separate
+local wet-occurrence and positive-magnitude regressions with the available
+nearby stations and numeric metadata covariates, widening the search through
+175, 275, and 650 km by default [@huerta2025; @serrano2017reddprec]. It
+preserves observations, returns prediction standard errors, wet
+probabilities, reference counts, and cycle numbers, and does not write files.
+It is an RV-GLM adaptation, not a reproduction of the paper's XGBoost,
+ERA5-Land, PCA, bias-correction, and homogenisation production pipeline.
+
+```r
+qc <- precipQC(pcp, metadata=meta, station.id="code",
+               coords=c("longitude", "latitude"),
+               elevation="altitude_m", gap.fill=TRUE)
+qc$accepted.gapfilled
+qc$gapfill$prediction
+qc$gapfill$n.references
+```
 
 The daily spatial test is applied to rolling 1-, 3-, and 7-day totals by
 default. One native-scale neighbour graph is selected with Spearman
@@ -343,7 +383,11 @@ precipitation <- zoo::zoo(p.values, dates)
 p.checks <- c(range=TRUE, duplicate=FALSE, frequency=FALSE, gap=FALSE,
               climatology=FALSE, persistence=FALSE, accumulation=FALSE,
               weekday=FALSE, spatial=FALSE, dryspell=FALSE,
-              breakpoint=FALSE)
+              breakpoint=FALSE, zero.repetition=FALSE,
+              duplicate.month=FALSE, duplicate.yearmonth=FALSE,
+              zscore=FALSE, spatiotemporal=FALSE, unique.dry=FALSE,
+              truncation=FALSE, small.gaps=FALSE,
+              weekly.cycle=FALSE, precision=FALSE)
 p.qc <- precipQC(
   precipitation, metadata=metadata, checks=p.checks, min.years=0,
   max.missing=1, max.suspicious=0, verbose=FALSE,
