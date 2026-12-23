@@ -232,6 +232,19 @@ A BibTeX entry for LaTeX users is
   : Frequency-aware quality control of precipitation time series
 - [`precipQC_daily()`](https://hzambran.github.io/hydroTSM/reference/precipQC_daily.md)
   : Quality control of daily precipitation time series
+- [`precipQC_rv()`](https://hzambran.github.io/hydroTSM/reference/precipQC_rv.md)
+  : Gap-fill daily precipitation with local reference values
+- [`precipQC_zero_repetition()`](https://hzambran.github.io/hydroTSM/reference/precipQC_scprec4sa.md)
+  [`precipQC_duplicate_sequence()`](https://hzambran.github.io/hydroTSM/reference/precipQC_scprec4sa.md)
+  [`precipQC_zscore()`](https://hzambran.github.io/hydroTSM/reference/precipQC_scprec4sa.md)
+  [`precipQC_spatiotemporal()`](https://hzambran.github.io/hydroTSM/reference/precipQC_scprec4sa.md)
+  [`precipQC_unique_dry()`](https://hzambran.github.io/hydroTSM/reference/precipQC_scprec4sa.md)
+  [`precipQC_truncation()`](https://hzambran.github.io/hydroTSM/reference/precipQC_scprec4sa.md)
+  [`precipQC_small_gaps()`](https://hzambran.github.io/hydroTSM/reference/precipQC_scprec4sa.md)
+  [`precipQC_weekly_cycle()`](https://hzambran.github.io/hydroTSM/reference/precipQC_scprec4sa.md)
+  [`precipQC_precision()`](https://hzambran.github.io/hydroTSM/reference/precipQC_scprec4sa.md)
+  [`precipQC_enhanced_eligibility()`](https://hzambran.github.io/hydroTSM/reference/precipQC_scprec4sa.md)
+  : SC-PREC4SA daily precipitation quality-control tests
 - [`precipQC_subdaily()`](https://hzambran.github.io/hydroTSM/reference/precipQC_subdaily.md)
   : Quality control of sub-daily precipitation time series
 - [`precipQC_range()`](https://hzambran.github.io/hydroTSM/reference/precipQC_tests.md)

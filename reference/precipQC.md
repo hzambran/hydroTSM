@@ -15,7 +15,7 @@ precipQC(
   x, metadata=NULL, station.id="station", coords=c("lon", "lat"), ...,
   elevation=NULL, elevation.scale=500,
   max.candidates=200L, selection.samples=2048L,
-  verbose=TRUE, ncores=1L,
+  gap.fill=FALSE, verbose=TRUE, ncores=1L,
   parallel.type=c("socket", "fork", "serial"), cluster.nodes=NULL,
   from=start(x), to=end(x)
 )
@@ -50,6 +50,15 @@ precipQC(
 
   Scalability controls passed to the selected workflow. See
   [`precipQC_daily`](https://hzambran.github.io/hydroTSM/reference/precipQC_daily.md).
+
+- gap.fill:
+
+  Logical. If `TRUE` and daily data are detected, the selected QC
+  workflow also fills gaps with
+  [`precipQC_rv`](https://hzambran.github.io/hydroTSM/reference/precipQC_rv.md)
+  after quality control. Metadata with coordinates are required. RV gap
+  filling is not applied to sub-daily data, for which `gap.fill=TRUE` is
+  an error.
 
 - verbose:
 
@@ -98,7 +107,10 @@ valid at those resolutions. Progress is emitted with
 captured or suppressed without redirecting returned values. The default
 `ncores=1L` is serial and preserves the historical behaviour. When
 `checks` is not supplied through `...`, spatial QC is enabled by default
-only when `metadata` is supplied. Spatial QC caches compact
+only when `metadata` is supplied. Gap filling is opt-in and does not
+alter `accepted.data` or `accepted.corrected`; its complete audit output
+is returned in `gapfill`, and the filled accepted-station series is
+returned in `accepted.gapfilled`. Spatial QC caches compact
 geographic/elevation candidate lists and symmetric pair statistics,
 reuses one precipitation neighbour graph across accumulation scales and
 the dry-spell check, and processes station-time calculations in bounded
@@ -121,6 +133,7 @@ Mauricio Zambrano-Bigiarini, <mzb.devel@gmail.com>
 [`sfreq`](https://hzambran.github.io/hydroTSM/reference/sfreq.md),
 [`precipQC_daily`](https://hzambran.github.io/hydroTSM/reference/precipQC_daily.md),
 [`precipQC_subdaily`](https://hzambran.github.io/hydroTSM/reference/precipQC_subdaily.md),
+[`precipQC_rv`](https://hzambran.github.io/hydroTSM/reference/precipQC_rv.md),
 [`plot.precipQC`](https://hzambran.github.io/hydroTSM/reference/precipQC-class.md)
 
 ## Examples
@@ -136,7 +149,7 @@ qc <- precipQC(
 )
 #> [precipQC] Detected daily data; dispatching to precipQC_daily() ...
 #> [precipQC] Starting daily QC for 40 observations at 2 station(s) ...
-#> [precipQC] Using serial backend with 1 worker(s) across 1 node(s): runnervm0hi8g.
+#> [precipQC] Using serial backend with 1 worker(s) across 1 node(s): runnervmee2he.
 #> [precipQC] Running physical-range check ...
 #> [precipQC] Running copied-block check ...
 #> [precipQC] Running frequent-value check ...
@@ -144,6 +157,12 @@ qc <- precipQC(
 #> [precipQC] Running persistence check ...
 #> [precipQC] Running accumulated-total check ...
 #> [precipQC] Running weekday false-zero check ...
+#> [precipQC] Running SC-PREC4SA zero-repetition check ...
+#> [precipQC] Running SC-PREC4SA subsequent-month duplicate check ...
+#> [precipQC] Running SC-PREC4SA year-month duplicate check ...
+#> [precipQC] Running SC-PREC4SA iterative z-score check ...
+#> [precipQC] Running SC-PREC4SA unique/dry-value check ...
+#> [precipQC] Running SC-PREC4SA enhanced station diagnostics ...
 #> [precipQC] Combining evidence and station recommendations ...
 #> [precipQC] Completed daily QC: 2 accepted, 0 discarded; 0 flagged observation(s), 0 confirmed rejection(s).
 qc$settings$resolution

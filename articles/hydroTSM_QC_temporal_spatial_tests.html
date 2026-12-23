@@ -19,7 +19,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">hydroTSM</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.8-35</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.8-36</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -174,6 +174,33 @@ that test.</p>
 <td align="right">—</td>
 </tr>
 <tr class="even">
+<td>SC-PREC4SA standard screens</td>
+<td align="right">Yes</td>
+<td align="right">—</td>
+<td align="right">—</td>
+<td align="right">—</td>
+<td align="right">—</td>
+<td align="right">—</td>
+</tr>
+<tr class="odd">
+<td>SC-PREC4SA enhanced station diagnostics</td>
+<td align="right">Yes</td>
+<td align="right">—</td>
+<td align="right">—</td>
+<td align="right">—</td>
+<td align="right">—</td>
+<td align="right">—</td>
+</tr>
+<tr class="even">
+<td>Reference-value gap filling</td>
+<td align="right">Optional</td>
+<td align="right">—</td>
+<td align="right">—</td>
+<td align="right">—</td>
+<td align="right">—</td>
+<td align="right">—</td>
+</tr>
+<tr class="odd">
 <td>Missing-interval gap</td>
 <td align="right">—</td>
 <td align="right">—</td>
@@ -182,7 +209,7 @@ that test.</p>
 <td align="right">Yes</td>
 <td align="right">Yes</td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td>Seasonal climatology</td>
 <td align="right">Yes</td>
 <td align="right">Yes</td>
@@ -191,7 +218,7 @@ that test.</p>
 <td align="right">Yes</td>
 <td align="right">Yes</td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td>Persistence or flat line</td>
 <td align="right">Yes</td>
 <td align="right">Yes</td>
@@ -200,7 +227,7 @@ that test.</p>
 <td align="right">Yes</td>
 <td align="right">Yes</td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td>Isolated spike/dip</td>
 <td align="right">—</td>
 <td align="right">—</td>
@@ -209,7 +236,7 @@ that test.</p>
 <td align="right">Yes</td>
 <td align="right">Yes</td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td>Rate of change</td>
 <td align="right">—</td>
 <td align="right">—</td>
@@ -218,7 +245,7 @@ that test.</p>
 <td align="right">Yes</td>
 <td align="right">Yes</td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td>Rapid fluctuation</td>
 <td align="right">—</td>
 <td align="right">—</td>
@@ -227,7 +254,7 @@ that test.</p>
 <td align="right">—</td>
 <td align="right">Yes</td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td>Misplaced accumulation</td>
 <td align="right">Yes</td>
 <td align="right">Yes</td>
@@ -236,7 +263,7 @@ that test.</p>
 <td align="right">—</td>
 <td align="right">—</td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td>Systematic weekday false zero</td>
 <td align="right">Yes</td>
 <td align="right">Yes</td>
@@ -245,7 +272,7 @@ that test.</p>
 <td align="right">—</td>
 <td align="right">—</td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td>Extreme/high-flow diagnostics</td>
 <td align="right">Climatology</td>
 <td align="right">Climatology</td>
@@ -254,7 +281,7 @@ that test.</p>
 <td align="right">Yes</td>
 <td align="right">Yes</td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td>Spatial consistency/regression</td>
 <td align="right">Metadata</td>
 <td align="right">Metadata</td>
@@ -263,7 +290,7 @@ that test.</p>
 <td align="right">Metadata</td>
 <td align="right">Metadata</td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td>Spatially inconsistent dry spell</td>
 <td align="right">Yes</td>
 <td align="right">Yes</td>
@@ -272,7 +299,7 @@ that test.</p>
 <td align="right">—</td>
 <td align="right">—</td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td>Homogeneity breakpoint</td>
 <td align="right">Yes</td>
 <td align="right">Yes</td>
@@ -281,7 +308,7 @@ that test.</p>
 <td align="right">Yes</td>
 <td align="right">Yes</td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td>Paired Tmin/Tmax consistency</td>
 <td align="right">—</td>
 <td align="right">—</td>
@@ -465,6 +492,58 @@ reports.</td>
 </tr>
 <tr class="odd">
 <td>
+<code>zero.repetition</code> —
+<code><a href="../reference/precipQC_scprec4sa.html">precipQC_zero_repetition()</a></code>
+</td>
+<td>At least 85% complete station-years; annual zero frequency beyond
+the median
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>±</mi><annotation encoding="application/x-tex">\pm</annotation></semantics></math>
+6 IQR</td>
+<td>Anomalous station-years with too many or too few exact zeros
+(SC-PREC4SA SQC-02) <span class="citation">(<a href="#ref-huerta2025">Huerta et al. 2025</a>)</span>.</td>
+</tr>
+<tr class="even">
+<td>
+<code>duplicate.month</code> / <code>duplicate.yearmonth</code> —
+<code><a href="../reference/precipQC_scprec4sa.html">precipQC_duplicate_sequence()</a></code>
+</td>
+<td>Up to 11 subsequent months or years; correlation at least 0.3; at
+least 10 equal non-dry pairs</td>
+<td>Repeated sequences in adjacent months or the same month of later
+years (SQC-03/04) <span class="citation">(<a href="#ref-huerta2025">Huerta et al. 2025</a>)</span>.</td>
+</tr>
+<tr class="odd">
+<td>
+<code>zscore</code> — <code><a href="../reference/precipQC_scprec4sa.html">precipQC_zscore()</a></code>
+</td>
+<td>Centred
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>±</mi><mn>15</mn></mrow><annotation encoding="application/x-tex">\pm 15</annotation></semantics></math>-day
+calendar window; at least 10 years; 9 SD; three passes</td>
+<td>Iterative upper outliers, with the limit tripled for very dry
+stations (SQC-05) <span class="citation">(<a href="#ref-huerta2025">Huerta et al. 2025</a>)</span>.</td>
+</tr>
+<tr class="even">
+<td>
+<code>spatiotemporal</code> —
+<code><a href="../reference/precipQC_scprec4sa.html">precipQC_spatiotemporal()</a></code>
+</td>
+<td>Five nearest located neighbours within <code>max.distance</code>;
+99.99th percentile spatial and adjacent-day differences</td>
+<td>Values isolated from all five neighbours and from both adjacent
+target days (SQC-06) <span class="citation">(<a href="#ref-huerta2025">Huerta et al. 2025</a>)</span>.</td>
+</tr>
+<tr class="odd">
+<td>
+<code>unique.dry</code> — <code><a href="../reference/precipQC_scprec4sa.html">precipQC_unique_dry()</a></code>
+</td>
+<td>Fewer than 15 unique values or more than 99.5% below 0.5 mm
+d<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mi></mi><mrow><mi>−</mi><mn>1</mn></mrow></msup><annotation encoding="application/x-tex">^{-1}</annotation></semantics></math>
+</td>
+<td>Pathological low-information stations in climates with more than 5%
+wet observations (SQC-07) <span class="citation">(<a href="#ref-huerta2025">Huerta et al. 2025</a>)</span>.</td>
+</tr>
+<tr class="even">
+<td>
 <code>accumulation</code> —
 <code><a href="../reference/precipQC_tests.html">precipQC_accumulation()</a></code>
 </td>
@@ -473,7 +552,7 @@ missing previous day</td>
 <td>A multi-day amount plausibly assigned to one daily timestamp. It is
 a candidate flag, not proof of accumulation.</td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td>
 <code>weekday</code> — <code><a href="../reference/precipQC_tests.html">precipQC_weekday()</a></code>
 </td>
@@ -482,7 +561,7 @@ a candidate flag, not proof of accumulation.</td>
 <td>Dry reports on a strongly under-recorded weekday, targeting
 systematic false zeros in manually observed networks <span class="citation">(<a href="#ref-estevez2022"><span class="nocase">Estevez et al.</span> 2022</a>)</span>.</td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td>
 <code>breakpoint</code> — <code><a href="../reference/precipQC_tests.html">precipQC_breakpoint()</a></code>
 </td>
@@ -494,6 +573,41 @@ discard a station unless <code>discard.breakpoint=TRUE</code> <span class="citat
 </tr>
 </tbody>
 </table>
+<p>The SC-PREC4SA enhanced checks <code>truncation</code>,
+<code>small.gaps</code>, <code>weekly.cycle</code>, and
+<code>precision</code> return station levels 0, 1, or 2 rather than
+point flags <span class="citation">(<a href="#ref-huerta2025">Huerta et
+al. 2025</a>)</span>. Level 2 in the first three contributes an explicit
+station discard reason and is listed in
+<code>station.summary$enhanced.level2.tests</code>; precision remains
+diagnostic, following the article’s final selection rule. Before these
+levels are used, standard-QC flags are set aside and a station must have
+at least ten observations for each of the 365 non-leap calendar days and
+five consecutive years with at least 255 finite days. Ineligible
+stations have enhanced <code>assessed=FALSE</code> and are not discarded
+by those diagnostics. The full per-test and eligibility tables are
+retained in <code>result$enhanced</code>.</p>
+<div class="section level4">
+<h4 id="optional-reference-value-gap-filling">Optional reference-value gap filling<a class="anchor" aria-label="anchor" href="#optional-reference-value-gap-filling"></a>
+</h4>
+<p>Set <code>gap.fill=TRUE</code> in <code><a href="../reference/precipQC.html">precipQC()</a></code> or
+<code><a href="../reference/precipQC_daily.html">precipQC_daily()</a></code> to estimate local reference values after
+QC. The dependency-light implementation uses separate local
+wet-occurrence and positive-magnitude regressions with the available
+nearby stations and numeric metadata covariates, widening the search
+through 175, 275, and 650 km by default <span class="citation">(<a href="#ref-huerta2025">Huerta et al. 2025</a>; <a href="#ref-serrano2017reddprec">Serrano-Notivoli et al.
+2017</a>)</span>. It preserves observations, returns prediction standard
+errors, wet probabilities, reference counts, and cycle numbers, and does
+not write files. It is an RV-GLM adaptation, not a reproduction of the
+paper’s XGBoost, ERA5-Land, PCA, bias-correction, and homogenisation
+production pipeline.</p>
+<div class="sourceCode" id="cb1"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">qc</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/precipQC.html">precipQC</a></span><span class="op">(</span><span class="va">pcp</span>, metadata<span class="op">=</span><span class="va">meta</span>, station.id<span class="op">=</span><span class="st">"code"</span>,</span>
+<span>               coords<span class="op">=</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"longitude"</span>, <span class="st">"latitude"</span><span class="op">)</span>,</span>
+<span>               elevation<span class="op">=</span><span class="st">"altitude_m"</span>, gap.fill<span class="op">=</span><span class="cn">TRUE</span><span class="op">)</span></span>
+<span><span class="va">qc</span><span class="op">$</span><span class="va">accepted.gapfilled</span></span>
+<span><span class="va">qc</span><span class="op">$</span><span class="va">gapfill</span><span class="op">$</span><span class="va">prediction</span></span>
+<span><span class="va">qc</span><span class="op">$</span><span class="va">gapfill</span><span class="op">$</span><span class="va">n.references</span></span></code></pre></div>
 <p>The daily spatial test is applied to rolling 1-, 3-, and 7-day totals
 by default. One native-scale neighbour graph is selected with Spearman
 correspondence on <code>log1p</code> precipitation and reused at every
@@ -511,6 +625,7 @@ fraction (default 1) records at least three wet days. This targets false
 zeros or missing rainfall that an upper-outlier test cannot detect <span class="citation">(<a href="#ref-lewis2021"><span class="nocase">Lewis et
 al.</span> 2021</a>; <a href="#ref-golkhatmi2024">Golkhatmi and Farzandi
 2024</a>)</span>.</p>
+</div>
 </div>
 <div class="section level3">
 <h3 id="sub-daily-precipitation">Sub-daily precipitation<a class="anchor" aria-label="anchor" href="#sub-daily-precipitation"></a>
@@ -949,7 +1064,7 @@ network.</p>
 identifiers must match <code>colnames(x)</code>. Elevation is included
 here to show the expected interface; it would be used when spatial
 checks are active.</p>
-<div class="sourceCode" id="cb1"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb2"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://hzambran.github.io/hydroTSM/">hydroTSM</a></span><span class="op">)</span></span>
 <span></span>
 <span><span class="co"># Create a short daily time axis and metadata for three stations.</span></span>
@@ -966,7 +1081,7 @@ checks are active.</p>
 <p>Here a negative daily precipitation value is a confirmed
 physical-range failure. All checks are named explicitly because omitted
 names retain their workflow defaults.</p>
-<div class="sourceCode" id="cb2"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb3"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="co"># Construct plausible series and insert one impossible precipitation value.</span></span>
 <span><span class="va">p.values</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/cbind.html" class="external-link">cbind</a></span><span class="op">(</span></span>
 <span>  S_good_1<span class="op">=</span><span class="fu"><a href="https://rdrr.io/r/base/rep.html" class="external-link">rep</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">0</span>, <span class="fl">1</span>, <span class="fl">0</span>, <span class="fl">3</span><span class="op">)</span>, <span class="fl">10</span><span class="op">)</span>,</span>
@@ -980,7 +1095,11 @@ names retain their workflow defaults.</p>
 <span><span class="va">p.checks</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span>range<span class="op">=</span><span class="cn">TRUE</span>, duplicate<span class="op">=</span><span class="cn">FALSE</span>, frequency<span class="op">=</span><span class="cn">FALSE</span>, gap<span class="op">=</span><span class="cn">FALSE</span>,</span>
 <span>              climatology<span class="op">=</span><span class="cn">FALSE</span>, persistence<span class="op">=</span><span class="cn">FALSE</span>, accumulation<span class="op">=</span><span class="cn">FALSE</span>,</span>
 <span>              weekday<span class="op">=</span><span class="cn">FALSE</span>, spatial<span class="op">=</span><span class="cn">FALSE</span>, dryspell<span class="op">=</span><span class="cn">FALSE</span>,</span>
-<span>              breakpoint<span class="op">=</span><span class="cn">FALSE</span><span class="op">)</span></span>
+<span>              breakpoint<span class="op">=</span><span class="cn">FALSE</span>, zero.repetition<span class="op">=</span><span class="cn">FALSE</span>,</span>
+<span>              duplicate.month<span class="op">=</span><span class="cn">FALSE</span>, duplicate.yearmonth<span class="op">=</span><span class="cn">FALSE</span>,</span>
+<span>              zscore<span class="op">=</span><span class="cn">FALSE</span>, spatiotemporal<span class="op">=</span><span class="cn">FALSE</span>, unique.dry<span class="op">=</span><span class="cn">FALSE</span>,</span>
+<span>              truncation<span class="op">=</span><span class="cn">FALSE</span>, small.gaps<span class="op">=</span><span class="cn">FALSE</span>,</span>
+<span>              weekly.cycle<span class="op">=</span><span class="cn">FALSE</span>, precision<span class="op">=</span><span class="cn">FALSE</span><span class="op">)</span></span>
 <span><span class="va">p.qc</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/precipQC.html">precipQC</a></span><span class="op">(</span></span>
 <span>  <span class="va">precipitation</span>, metadata<span class="op">=</span><span class="va">metadata</span>, checks<span class="op">=</span><span class="va">p.checks</span>, min.years<span class="op">=</span><span class="fl">0</span>,</span>
 <span>  max.missing<span class="op">=</span><span class="fl">1</span>, max.suspicious<span class="op">=</span><span class="fl">0</span>, verbose<span class="op">=</span><span class="cn">FALSE</span>,</span>
@@ -992,7 +1111,7 @@ names retain their workflow defaults.</p>
 </h3>
 <p>The impossible temperature is also an isolated spike, so two test
 names will appear in the audit trail for the same observation.</p>
-<div class="sourceCode" id="cb3"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb4"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="co"># Construct smooth temperature series and insert one isolated extreme.</span></span>
 <span><span class="va">t.base</span> <span class="op">&lt;-</span> <span class="fl">15</span> <span class="op">+</span> <span class="fu"><a href="https://rdrr.io/r/base/Trig.html" class="external-link">sin</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/seq.html" class="external-link">seq_along</a></span><span class="op">(</span><span class="va">dates</span><span class="op">)</span> <span class="op">/</span> <span class="fl">5</span><span class="op">)</span></span>
 <span><span class="va">t.values</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/cbind.html" class="external-link">cbind</a></span><span class="op">(</span>S_good_1<span class="op">=</span><span class="va">t.base</span>, S_good_2<span class="op">=</span><span class="va">t.base</span> <span class="op">+</span> <span class="fl">0.5</span>,</span>
@@ -1016,7 +1135,7 @@ names will appear in the audit trail for the same observation.</p>
 <p>Streamflow uses the same wrapper pattern. <code>max.review=1</code>
 prevents the separate review-fraction rule from obscuring the
 deliberately tested rejection rule.</p>
-<div class="sourceCode" id="cb4"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb5"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="co"># Construct positive streamflow series and insert one impossible value.</span></span>
 <span><span class="va">q.base</span> <span class="op">&lt;-</span> <span class="fl">5</span> <span class="op">+</span> <span class="fl">0.2</span> <span class="op">*</span> <span class="fu"><a href="https://rdrr.io/r/base/Trig.html" class="external-link">sin</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/seq.html" class="external-link">seq_along</a></span><span class="op">(</span><span class="va">dates</span><span class="op">)</span> <span class="op">/</span> <span class="fl">4</span><span class="op">)</span></span>
 <span><span class="va">q.values</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/cbind.html" class="external-link">cbind</a></span><span class="op">(</span>S_good_1<span class="op">=</span><span class="va">q.base</span>, S_good_2<span class="op">=</span><span class="va">q.base</span> <span class="op">+</span> <span class="fl">0.3</span>,</span>
@@ -1044,7 +1163,7 @@ are appended to <code>accepted.metadata</code> and
 <code>discarded.metadata</code>. The original and corrected accepted
 series are in <code>accepted.data</code> and
 <code>accepted.corrected</code>, respectively.</p>
-<div class="sourceCode" id="cb5"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb6"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="co"># Print concise summaries for all three variables.</span></span>
 <span><span class="va">p.qc</span></span></code></pre></div>
 <pre><code><span><span class="co">## Precipitation quality-control result</span></span>
@@ -1054,7 +1173,7 @@ series are in <code>accepted.data</code> and
 <span><span class="co">##   discarded  : 1 </span></span>
 <span><span class="co">##   review data: 1 </span></span>
 <span><span class="co">##   rejected   : 1</span></span></code></pre>
-<div class="sourceCode" id="cb7"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb8"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">t.qc</span></span></code></pre></div>
 <pre><code><span><span class="co">## Air-temperature quality-control result</span></span>
 <span><span class="co">##   resolution : daily </span></span>
@@ -1063,7 +1182,7 @@ series are in <code>accepted.data</code> and
 <span><span class="co">##   discarded  : 1 </span></span>
 <span><span class="co">##   review data: 1 </span></span>
 <span><span class="co">##   rejected   : 1</span></span></code></pre>
-<div class="sourceCode" id="cb9"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb10"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">q.qc</span></span></code></pre></div>
 <pre><code><span><span class="co">## Streamflow quality-control result</span></span>
 <span><span class="co">##   resolution : daily </span></span>
@@ -1072,7 +1191,7 @@ series are in <code>accepted.data</code> and
 <span><span class="co">##   discarded  : 1 </span></span>
 <span><span class="co">##   review data: 1 </span></span>
 <span><span class="co">##   rejected   : 1</span></span></code></pre>
-<div class="sourceCode" id="cb11"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb12"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="co"># Inspect the decision and contributing tests for every precipitation station.</span></span>
 <span><span class="va">audit.columns</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"station"</span>, <span class="st">"recommendation"</span>, <span class="st">"reason"</span>,</span>
 <span>                   <span class="st">"suspicious.count"</span>, <span class="st">"suspicious.percent"</span>,</span>
@@ -1090,17 +1209,17 @@ series are in <code>accepted.data</code> and
 <span><span class="co">## S_good_1              0.000             &lt;NA&gt;</span></span>
 <span><span class="co">## S_good_2              0.000             &lt;NA&gt;</span></span>
 <span><span class="co">## S_bad                 0.025            range</span></span></code></pre>
-<div class="sourceCode" id="cb13"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb14"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="co"># Inspect the returned station partitions and point-level precipitation audit.</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/colnames.html" class="external-link">colnames</a></span><span class="op">(</span><span class="va">p.qc</span><span class="op">$</span><span class="va">accepted.data</span><span class="op">)</span></span></code></pre></div>
 <pre><code><span><span class="co">## [1] "S_good_1" "S_good_2"</span></span></code></pre>
-<div class="sourceCode" id="cb15"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb16"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">p.qc</span><span class="op">$</span><span class="va">discarded.metadata</span><span class="op">[</span>, <span class="va">audit.columns</span><span class="op">]</span></span></code></pre></div>
 <pre><code><span><span class="co">##       station recommendation                                           reason</span></span>
 <span><span class="co">## S_bad   S_bad        discard suspicious fraction exceeds limit (tests: range)</span></span>
 <span><span class="co">##       suspicious.count suspicious.percent suspicious.tests</span></span>
 <span><span class="co">## S_bad                1              0.025            range</span></span></code></pre>
-<div class="sourceCode" id="cb17"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb18"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">p.qc</span><span class="op">$</span><span class="va">suspicious</span></span></code></pre></div>
 <pre><code><span><span class="co">##         time station original spatial.estimate spatial.score n.tests tests</span></span>
 <span><span class="co">## 1 2020-01-10   S_bad       -1               NA            NA       1 range</span></span>
@@ -1125,7 +1244,7 @@ and <code>suspicious.tests</code>, then select its observation rows from
 <code>suspicious</code>. This shows both why the station crossed an
 acceptance limit and which tests flagged each underlying
 observation.</p>
-<div class="sourceCode" id="cb19"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb20"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="co"># Select one station and inspect its station-level decision.</span></span>
 <span><span class="va">target.station</span> <span class="op">&lt;-</span> <span class="st">"S_bad"</span></span>
 <span><span class="va">t.qc</span><span class="op">$</span><span class="va">station.summary</span><span class="op">[</span></span>
@@ -1137,14 +1256,14 @@ observation.</p>
 <span><span class="co">## S_bad suspicious fraction exceeds limit (tests: range, spike)                1</span></span>
 <span><span class="co">##       suspicious.percent suspicious.tests</span></span>
 <span><span class="co">## S_bad              0.025     range, spike</span></span></code></pre>
-<div class="sourceCode" id="cb21"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb22"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="co"># Inspect every flagged observation and its combined review/reject action.</span></span>
 <span><span class="va">t.qc</span><span class="op">$</span><span class="va">suspicious</span><span class="op">[</span><span class="va">t.qc</span><span class="op">$</span><span class="va">suspicious</span><span class="op">$</span><span class="va">station</span> <span class="op">==</span> <span class="va">target.station</span>, <span class="op">]</span></span></code></pre></div>
 <pre><code><span><span class="co">##         time station original spatial.estimate spatial.score n.tests</span></span>
 <span><span class="co">## 1 2020-01-20   S_bad      100               NA            NA       2</span></span>
 <span><span class="co">##          tests action corrected correction</span></span>
 <span><span class="co">## 1 range, spike reject       100       none</span></span></code></pre>
-<div class="sourceCode" id="cb23"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb24"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="co"># Count confirmed observations attributable to each individual test.</span></span>
 <span><span class="va">confirmed</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/matrix.html" class="external-link">as.matrix</a></span><span class="op">(</span><span class="fu">zoo</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/pkg/zoo/man/coredata.html" class="external-link">coredata</a></span><span class="op">(</span><span class="va">t.qc</span><span class="op">$</span><span class="va">rejected</span><span class="op">)</span><span class="op">)</span><span class="op">[</span>, <span class="va">target.station</span><span class="op">]</span></span>
 <span><span class="va">test.counts</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/stats/setNames.html" class="external-link">setNames</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/integer.html" class="external-link">integer</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/length.html" class="external-link">length</a></span><span class="op">(</span><span class="va">t.qc</span><span class="op">$</span><span class="va">flags</span><span class="op">)</span><span class="op">)</span>, <span class="fu"><a href="https://rdrr.io/r/base/names.html" class="external-link">names</a></span><span class="op">(</span><span class="va">t.qc</span><span class="op">$</span><span class="va">flags</span><span class="op">)</span><span class="op">)</span></span>
@@ -1162,7 +1281,7 @@ identify the same rejected observation. Replace <code>t.qc</code> with
 <code>p.qc</code> or <code>q.qc</code> to apply the same audit to
 precipitation or streamflow. The standard plot method provides a compact
 graphical overview.</p>
-<div class="sourceCode" id="cb25"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb26"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="co"># Plot station decisions, affected stations, test counts, and rejection times.</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/graphics/plot.default.html" class="external-link">plot</a></span><span class="op">(</span><span class="va">t.qc</span><span class="op">)</span></span></code></pre></div>
 <div class="figure">
@@ -1178,7 +1297,7 @@ Temperature QC summary for the reproducible example.
 <p>Names omitted from <code>checks</code> retain their workflow
 defaults. This allows a small override rather than restating the
 complete vector:</p>
-<div class="sourceCode" id="cb26"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb27"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="co"># Keep daily precipitation defaults but disable weekday and breakpoint tests.</span></span>
 <span><span class="va">p.qc</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/precipQC_daily.html">precipQC_daily</a></span><span class="op">(</span></span>
 <span>  <span class="va">precipitation</span>, metadata<span class="op">=</span><span class="va">metadata</span>,</span>
@@ -1337,6 +1456,11 @@ Improved <span>QC</span> Process for Temperature in the Daily
 Cooperative Weather Observations.”</span> <em>Journal of Atmospheric and
 Oceanic Technology</em> 24: 206–13.
 </div>
+<div id="ref-huerta2025" class="csl-entry">
+Huerta, Adrian, Roberto Serrano-Notivoli, and Stefan Brönnimann. 2025.
+<span>“<span>SC-PREC4SA</span>: A Serially Complete Daily Precipitation
+Dataset for South America.”</span> <em>Scientific Data</em> 12: 1006. <a href="https://doi.org/10.1038/s41597-025-05312-1" class="external-link">https://doi.org/10.1038/s41597-025-05312-1</a>.
+</div>
 <div id="ref-lewis2021" class="csl-entry">
 <span class="nocase">Lewis, E. et al.</span> 2021. <span>“Quality
 Control of a Global Hourly Rainfall Dataset.”</span> <em>Environmental
@@ -1347,6 +1471,12 @@ Modelling and Software</em> 144: 105169.
 <span>“Operational Quality Control of Daily Precipitation Using
 Spatio-Climatological Plausibility Testing.”</span> <em>Meteorologische
 Zeitschrift</em> 20: 397–407.
+</div>
+<div id="ref-serrano2017reddprec" class="csl-entry">
+Serrano-Notivoli, Roberto, Martin de Luis, and Santiago Beguería. 2017.
+<span>“An <span>R</span> Package for Daily Precipitation Climate Series
+Reconstruction.”</span> <em>Environmental Modelling and Software</em>
+89: 190–95. <a href="https://doi.org/10.1016/j.envsoft.2016.11.005" class="external-link">https://doi.org/10.1016/j.envsoft.2016.11.005</a>.
 </div>
 <div id="ref-stepanek2009" class="csl-entry">
 Stepanek, P., P. Zahradnicek, and P. Skalak. 2009. <span>“Data Quality

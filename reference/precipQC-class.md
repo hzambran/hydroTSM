@@ -56,6 +56,13 @@ appended to its recommendation `reason`. Review-only flags are not
 included. These diagnostics are also propagated to `accepted.metadata`
 and `discarded.metadata`.
 
+Daily results also contain `enhanced`, with SC-PREC4SA station-level
+diagnostic tables. The corresponding `*.level` columns and
+`enhanced.level2.tests` are copied to `station.summary` and station
+metadata. When RV gap filling was requested, `gapfill` preserves every
+prediction diagnostic and `accepted.gapfilled` contains the accepted
+filled series; neither component is written to disk.
+
 Because an unquoted hyphen is the subtraction operator in R, use
 `?precipQC_class`, `` ?`precipQC-class` ``, or `help("precipQC-class")`
 to open this page.
@@ -75,4 +82,5 @@ Mauricio Zambrano-Bigiarini, <mzb.devel@gmail.com>
 [`precipQC`](https://hzambran.github.io/hydroTSM/reference/precipQC.md),
 [`precipQC_daily`](https://hzambran.github.io/hydroTSM/reference/precipQC_daily.md),
 [`precipQC_subdaily`](https://hzambran.github.io/hydroTSM/reference/precipQC_subdaily.md),
-[`precipQC_range`](https://hzambran.github.io/hydroTSM/reference/precipQC_tests.md)
+[`precipQC_range`](https://hzambran.github.io/hydroTSM/reference/precipQC_tests.md),
+[`precipQC_rv`](https://hzambran.github.io/hydroTSM/reference/precipQC_rv.md)

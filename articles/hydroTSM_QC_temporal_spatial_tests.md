@@ -45,6 +45,9 @@ workflow does not apply that test.
 | Copied month/year blocks | Yes | — | Yes | — | Yes | — |
 | Clustered frequent values | Yes | — | — | — | — | — |
 | Distribution gap | Yes | — | — | — | — | — |
+| SC-PREC4SA standard screens | Yes | — | — | — | — | — |
+| SC-PREC4SA enhanced station diagnostics | Yes | — | — | — | — | — |
+| Reference-value gap filling | Optional | — | — | — | — | — |
 | Missing-interval gap | — | — | — | — | Yes | Yes |
 | Seasonal climatology | Yes | Yes | Yes | Yes | Yes | Yes |
 | Persistence or flat line | Yes | Yes | Yes | Yes | Yes | Yes |
@@ -148,9 +151,54 @@ Hachem et al. 2022](#ref-elhachem2022)).
 | `gap` — [`precipQC_gap()`](https://hzambran.github.io/hydroTSM/reference/precipQC_tests.md) | A gap of at least 300 mm in a calendar-month wet-value distribution | Values in the separated upper tail above the first large distribution gap ([Durre et al. 2010](#ref-durre2010)). |
 | `climatology` — [`precipQC_climatology()`](https://hzambran.github.io/hydroTSM/reference/precipQC_tests.md) | 15-day circular day-of-year window; probability 0.999; robust score 8; at least 30 samples | Upper extremes beyond both an empirical quantile and a robust iterative `log1p` median/MAD limit. |
 | `persistence` — [`precipQC_persistence()`](https://hzambran.github.io/hydroTSM/reference/precipQC_tests.md) | Five identical consecutive values of at least 10 mm d$`^{-1}`$ | Repeated high values consistent with stuck, copied, or artificial reports. |
+| `zero.repetition` — [`precipQC_zero_repetition()`](https://hzambran.github.io/hydroTSM/reference/precipQC_scprec4sa.md) | At least 85% complete station-years; annual zero frequency beyond the median $`\pm`$ 6 IQR | Anomalous station-years with too many or too few exact zeros (SC-PREC4SA SQC-02) ([Huerta et al. 2025](#ref-huerta2025)). |
+| `duplicate.month` / `duplicate.yearmonth` — [`precipQC_duplicate_sequence()`](https://hzambran.github.io/hydroTSM/reference/precipQC_scprec4sa.md) | Up to 11 subsequent months or years; correlation at least 0.3; at least 10 equal non-dry pairs | Repeated sequences in adjacent months or the same month of later years (SQC-03/04) ([Huerta et al. 2025](#ref-huerta2025)). |
+| `zscore` — [`precipQC_zscore()`](https://hzambran.github.io/hydroTSM/reference/precipQC_scprec4sa.md) | Centred $`\pm 15`$-day calendar window; at least 10 years; 9 SD; three passes | Iterative upper outliers, with the limit tripled for very dry stations (SQC-05) ([Huerta et al. 2025](#ref-huerta2025)). |
+| `spatiotemporal` — [`precipQC_spatiotemporal()`](https://hzambran.github.io/hydroTSM/reference/precipQC_scprec4sa.md) | Five nearest located neighbours within `max.distance`; 99.99th percentile spatial and adjacent-day differences | Values isolated from all five neighbours and from both adjacent target days (SQC-06) ([Huerta et al. 2025](#ref-huerta2025)). |
+| `unique.dry` — [`precipQC_unique_dry()`](https://hzambran.github.io/hydroTSM/reference/precipQC_scprec4sa.md) | Fewer than 15 unique values or more than 99.5% below 0.5 mm d$`^{-1}`$ | Pathological low-information stations in climates with more than 5% wet observations (SQC-07) ([Huerta et al. 2025](#ref-huerta2025)). |
 | `accumulation` — [`precipQC_accumulation()`](https://hzambran.github.io/hydroTSM/reference/precipQC_tests.md) | Candidate exceeds twice the station mean wet-day depth and follows a missing previous day | A multi-day amount plausibly assigned to one daily timestamp. It is a candidate flag, not proof of accumulation. |
 | `weekday` — [`precipQC_weekday()`](https://hzambran.github.io/hydroTSM/reference/precipQC_tests.md) | At least 20 wet days in a station-year; chi-squared `alpha=0.001`; observed/expected ratio at most 0.5 | Dry reports on a strongly under-recorded weekday, targeting systematic false zeros in manually observed networks ([Estevez et al. 2022](#ref-estevez2022)). |
 | `breakpoint` — [`precipQC_breakpoint()`](https://hzambran.github.io/hydroTSM/reference/precipQC_tests.md) | Pettitt tests on annual total, wet-day count, maximum, and extreme-day count; Holm adjustment | A station-level homogeneity change. It is diagnostic and does not discard a station unless `discard.breakpoint=TRUE` ([Stepanek et al. 2009](#ref-stepanek2009)). |
+
+The SC-PREC4SA enhanced checks `truncation`, `small.gaps`,
+`weekly.cycle`, and `precision` return station levels 0, 1, or 2 rather
+than point flags ([Huerta et al. 2025](#ref-huerta2025)). Level 2 in the
+first three contributes an explicit station discard reason and is listed
+in `station.summary$enhanced.level2.tests`; precision remains
+diagnostic, following the article’s final selection rule. Before these
+levels are used, standard-QC flags are set aside and a station must have
+at least ten observations for each of the 365 non-leap calendar days and
+five consecutive years with at least 255 finite days. Ineligible
+stations have enhanced `assessed=FALSE` and are not discarded by those
+diagnostics. The full per-test and eligibility tables are retained in
+`result$enhanced`.
+
+#### Optional reference-value gap filling
+
+Set `gap.fill=TRUE` in
+[`precipQC()`](https://hzambran.github.io/hydroTSM/reference/precipQC.md)
+or
+[`precipQC_daily()`](https://hzambran.github.io/hydroTSM/reference/precipQC_daily.md)
+to estimate local reference values after QC. The dependency-light
+implementation uses separate local wet-occurrence and positive-magnitude
+regressions with the available nearby stations and numeric metadata
+covariates, widening the search through 175, 275, and 650 km by default
+([Huerta et al. 2025](#ref-huerta2025); [Serrano-Notivoli et al.
+2017](#ref-serrano2017reddprec)). It preserves observations, returns
+prediction standard errors, wet probabilities, reference counts, and
+cycle numbers, and does not write files. It is an RV-GLM adaptation, not
+a reproduction of the paper’s XGBoost, ERA5-Land, PCA, bias-correction,
+and homogenisation production pipeline.
+
+``` r
+
+qc <- precipQC(pcp, metadata=meta, station.id="code",
+               coords=c("longitude", "latitude"),
+               elevation="altitude_m", gap.fill=TRUE)
+qc$accepted.gapfilled
+qc$gapfill$prediction
+qc$gapfill$n.references
+```
 
 The daily spatial test is applied to rolling 1-, 3-, and 7-day totals by
 default. One native-scale neighbour graph is selected with Spearman
@@ -355,7 +403,11 @@ precipitation <- zoo::zoo(p.values, dates)
 p.checks <- c(range=TRUE, duplicate=FALSE, frequency=FALSE, gap=FALSE,
               climatology=FALSE, persistence=FALSE, accumulation=FALSE,
               weekday=FALSE, spatial=FALSE, dryspell=FALSE,
-              breakpoint=FALSE)
+              breakpoint=FALSE, zero.repetition=FALSE,
+              duplicate.month=FALSE, duplicate.yearmonth=FALSE,
+              zscore=FALSE, spatiotemporal=FALSE, unique.dry=FALSE,
+              truncation=FALSE, small.gaps=FALSE,
+              weekly.cycle=FALSE, precision=FALSE)
 p.qc <- precipQC(
   precipitation, metadata=metadata, checks=p.checks, min.years=0,
   max.missing=1, max.suspicious=0, verbose=FALSE,
@@ -726,12 +778,22 @@ QC Process for Temperature in the Daily Cooperative Weather
 Observations.” *Journal of Atmospheric and Oceanic Technology* 24:
 206–13.
 
+Huerta, Adrian, Roberto Serrano-Notivoli, and Stefan Brönnimann. 2025.
+“SC-PREC4SA: A Serially Complete Daily Precipitation Dataset for South
+America.” *Scientific Data* 12: 1006.
+<https://doi.org/10.1038/s41597-025-05312-1>.
+
 Lewis, E. et al. 2021. “Quality Control of a Global Hourly Rainfall
 Dataset.” *Environmental Modelling and Software* 144: 105169.
 
 Scherrer, S. C. et al. 2011. “Operational Quality Control of Daily
 Precipitation Using Spatio-Climatological Plausibility Testing.”
 *Meteorologische Zeitschrift* 20: 397–407.
+
+Serrano-Notivoli, Roberto, Martin de Luis, and Santiago Beguería. 2017.
+“An R Package for Daily Precipitation Climate Series Reconstruction.”
+*Environmental Modelling and Software* 89: 190–95.
+<https://doi.org/10.1016/j.envsoft.2016.11.005>.
 
 Stepanek, P., P. Zahradnicek, and P. Skalak. 2009. “Data Quality Control
 and Homogenization of Air Temperature and Precipitation Series in the

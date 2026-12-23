@@ -13,7 +13,11 @@ precipQC_daily(
   checks=c(range=TRUE, duplicate=TRUE, frequency=TRUE, gap=TRUE,
            climatology=TRUE, persistence=TRUE, accumulation=TRUE,
            weekday=TRUE, spatial=!is.null(metadata), dryspell=TRUE,
-           breakpoint=TRUE),
+           breakpoint=TRUE, zero.repetition=TRUE,
+           duplicate.month=TRUE, duplicate.yearmonth=TRUE, zscore=TRUE,
+           spatiotemporal=!is.null(metadata), unique.dry=TRUE,
+           truncation=TRUE, small.gaps=TRUE, weekly.cycle=TRUE,
+           precision=TRUE),
   lower=0, upper=1825, wet.threshold=0.1,
   duplicate.min.month=20L, duplicate.min.year=300L,
   duplicate.min.nonzero=3L,
@@ -24,6 +28,15 @@ precipQC_daily(
   persistence.threshold=10, persistence.run=5L,
   weekday.min.wet=20L, weekday.alpha=0.001,
   weekday.ratio=0.5,
+  zero.completeness=0.85, zero.iqr=6,
+  sequence.max.lag=11L, sequence.min.equal=10L,
+  sequence.min.correlation=0.3, sequence.dry.threshold=0.5,
+  zscore.window=15L, zscore.z=9, zscore.min.years=10L,
+  zscore.iterations=3L, unique.min=15L,
+  unique.dry.fraction=0.995, enhanced.completeness=0.8,
+  enhanced.min.calendar.years=10L,
+  enhanced.min.consecutive.years=5L, enhanced.annual.days=255L,
+  spatiotemporal.prob=0.9999,
   spatial.days=c(1L, 3L, 7L), spatial.cr=3,
   n.neighbours=10L, max.distance=400, min.neighbours=2L,
   min.overlap=30L, min.correlation=0,
@@ -35,6 +48,10 @@ precipQC_daily(
   elevation=NULL, elevation.scale=500, max.candidates=200L,
   selection.samples=2048L, verbose=TRUE, ncores=1L,
   parallel.type=c("socket", "fork", "serial"), cluster.nodes=NULL,
+  gap.fill=FALSE, rv.radii=c(175, 275, 650),
+  rv.min.neighbours=8L, rv.max.neighbours=16L,
+  rv.wet.probability=0.5, rv.covariates=NULL,
+  rv.fill.rejected=TRUE,
   from=start(x), to=end(x)
 )
 ```
@@ -55,7 +72,8 @@ precipQC_daily(
   fields selected by `station.id` and `coords`. Rows may be in any order
   and extra stations are allowed. When `NULL`, spatial tests retain the
   correlation-only behaviour and generated station metadata are
-  returned.
+  returned. Reference-value gap filling requires supplied metadata and
+  usable coordinates for the target and its reference stations.
 
 - station.id:
 
@@ -89,10 +107,13 @@ precipQC_daily(
 
   Named logical vector. Any subset of `"range"`, `"climatology"`,
   `"duplicate"`, `"frequency"`, `"gap"`, `"persistence"`,
-  `"accumulation"`, `"weekday"`, `"spatial"`, `"dryspell"`, and
-  `"breakpoint"` can be supplied to override the defaults. All checks
-  except `"spatial"` are active by default; `"spatial"` defaults to
-  `!is.null(metadata)`.
+  `"accumulation"`, `"weekday"`, `"spatial"`, `"dryspell"`,
+  `"breakpoint"`, `"zero.repetition"`, `"duplicate.month"`,
+  `"duplicate.yearmonth"`, `"zscore"`, `"spatiotemporal"`,
+  `"unique.dry"`, `"truncation"`, `"small.gaps"`, `"weekly.cycle"`, and
+  `"precision"` can be supplied to override the defaults. All checks
+  except `"spatial"` and `"spatiotemporal"` are active by default; those
+  two default to `!is.null(metadata)`.
 
 - duplicate.min.month, duplicate.min.year, duplicate.min.nonzero:
 
@@ -167,6 +188,51 @@ precipQC_daily(
   Maximum ratio of observed to expected wet days used to identify an
   under-recorded weekday after the overall weekday test is significant.
   It must be in `(0, 1)`.
+
+- zero.completeness, zero.iqr:
+
+  Minimum observed fraction for an annual zero-frequency assessment and
+  the number of interquartile ranges around the climatological median
+  used by SC-PREC4SA SQC-02.
+
+- sequence.max.lag, sequence.min.equal, sequence.min.correlation,
+  sequence.dry.threshold:
+
+  Maximum subsequent months or years examined, minimum equal paired
+  non-dry daily values, minimum paired-block correlation, and depth
+  below which values are treated as dry in SC-PREC4SA SQC-03 and SQC-04.
+
+- zscore.window, zscore.z, zscore.min.years, zscore.iterations:
+
+  Calendar-day half-window, standard-deviation multiplier, minimum
+  distinct reference years, and iterative passes for SC-PREC4SA SQC-05.
+  The paper's multiplier of nine is tripled internally when no more than
+  five percent of finite observations are wet.
+
+- unique.min, unique.dry.fraction:
+
+  Minimum distinct finite values and maximum fraction below 0.5 mm/day
+  for the SC-PREC4SA unique/full-dry station screen (SQC-07).
+
+- enhanced.completeness:
+
+  Minimum finite fraction within a year used by the enhanced small-gap
+  and rounding/precision diagnostics.
+
+- enhanced.min.calendar.years, enhanced.min.consecutive.years,
+  enhanced.annual.days:
+
+  Eligibility controls applied before enhanced QC: required observations
+  for each of the 365 non-leap calendar days, required consecutive
+  qualifying years, and the number of finite days that makes a year
+  qualify. The defaults reproduce the article's 10-year-per-calendar-day
+  and five consecutive years with at least 255 days criteria.
+
+- spatiotemporal.prob:
+
+  Upper empirical probability for target–neighbour and adjacent-day
+  differences in SC-PREC4SA SQC-06. Five located neighbours within
+  `max.distance` are required.
 
 - spatial.days:
 
@@ -329,6 +395,41 @@ precipQC_daily(
   installations, and the same hydroTSM version in a visible or shared
   library.
 
+- gap.fill:
+
+  Logical. If `TRUE`, missing values are filled after QC with local
+  reference values (RVs). Confirmed rejected observations are also
+  eligible when `rv.fill.rejected=TRUE`. The default `FALSE` performs QC
+  only.
+
+- rv.radii:
+
+  Positive search radii in km used sequentially by RV gap filling. The
+  defaults are the SC-PREC4SA cycles of 175, 275, and 650 km.
+
+- rv.min.neighbours, rv.max.neighbours:
+
+  Minimum and maximum simultaneously available reference stations for
+  each target day. SC-PREC4SA used 8 and 16, respectively.
+
+- rv.wet.probability:
+
+  Wet-occurrence probability above which the fitted positive magnitude
+  is used; otherwise the RV is zero.
+
+- rv.covariates:
+
+  `NULL` to use longitude, latitude, and the selected elevation field,
+  or a character vector selecting numeric metadata fields for the local
+  RV models. Rows with incomplete selected covariates cannot be targets
+  or references.
+
+- rv.fill.rejected:
+
+  Logical. If `TRUE`, confirmed observation-level rejections are set
+  aside before RV estimation and filled together with original gaps. If
+  `FALSE`, only original missing values are filled.
+
 - from, to:
 
   Starting and ending bounds used by `window` to subset `x` before
@@ -432,6 +533,18 @@ are stopped on exit.
     because station moves, equipment changes, and true climatic changes
     can produce similar signals.
 
+10. *SC-PREC4SA standard and enhanced QC*: annual zero frequency,
+    subsequent-month and same-month/subsequent-year duplicates,
+    iterative moving-calendar z scores, five-neighbour spatiotemporal
+    isolation, and unique/full-dry screens complement the existing
+    tests. Enhanced diagnostics assign levels 0–2 for truncation, small
+    gaps, weekday cycles, and rounding/precision. Level 2 in the first
+    three contributes a station discard reason; precision remains
+    diagnostic, matching the paper's final selection rule. Enhanced
+    levels are assessed only after standard flags are set aside and both
+    published record-length criteria are met. See
+    [`precipQC_scprec4sa`](https://hzambran.github.io/hydroTSM/reference/precipQC_scprec4sa.md).
+
 Convective precipitation can be genuinely local. Therefore a spatial
 flag by itself is labelled for review, and default correction is
 disabled. Confirmed rejection requires either a hard physical/recording
@@ -451,6 +564,9 @@ An object of class `"precipQC"`, which is a list containing:
 - `accepted.corrected`: accepted-station series after the requested
   correction policy;
 
+- `accepted.gapfilled`: accepted-station series after optional RV gap
+  filling, or `NULL`;
+
 - `suspicious`: one row per flagged station-time value, including the
   tests, evidence count, action, spatial estimate, and correction;
 
@@ -464,7 +580,13 @@ An object of class `"precipQC"`, which is a list containing:
 - `station.summary`: completeness, review and suspicious fractions, the
   tests associated with confirmed suspicious observations in
   `suspicious.tests`, breakpoint diagnostics, recommendation, and
-  reason; and
+  reason;
+
+- `enhanced`: SC-PREC4SA enhanced station diagnostic tables;
+
+- `gapfill`: the complete
+  [`precipQC_rv`](https://hzambran.github.io/hydroTSM/reference/precipQC_rv.md)
+  audit object, or `NULL`; and
 
 - `breakpoint`, spatial diagnostics, neighbours, and settings.
 
@@ -515,6 +637,10 @@ Serrano-Notivoli, R. and Tejedor, E. (2021). From rain to data: a review
 of the creation of monthly and daily station-based gridded precipitation
 datasets. *WIREs Water*, 8, e1555.
 
+Huerta, A., Serrano-Notivoli, R. and Broennimann, S. (2025). A serially
+complete daily precipitation dataset for South America (SC-PREC4SA).
+*Scientific Data*, 12, 1006. doi:10.1038/s41597-025-05312-1.
+
 ## Author
 
 Mauricio Zambrano-Bigiarini, <mzb.devel@gmail.com>
@@ -526,6 +652,8 @@ Mauricio Zambrano-Bigiarini, <mzb.devel@gmail.com>
 [`precipQC_range`](https://hzambran.github.io/hydroTSM/reference/precipQC_tests.md),
 [`precipQC_weekday`](https://hzambran.github.io/hydroTSM/reference/precipQC_tests.md),
 [`precipQC_spatial`](https://hzambran.github.io/hydroTSM/reference/precipQC_tests.md),
+[`precipQC_scprec4sa`](https://hzambran.github.io/hydroTSM/reference/precipQC_scprec4sa.md),
+[`precipQC_rv`](https://hzambran.github.io/hydroTSM/reference/precipQC_rv.md),
 [`plot.precipQC`](https://hzambran.github.io/hydroTSM/reference/precipQC-class.md),
 [`zoo`](https://rdrr.io/pkg/zoo/man/zoo.html)
 
@@ -551,7 +679,7 @@ qc <- precipQC_daily(pcp, metadata=meta, station.id="code",
                      elevation="altitude_m", min.years=0,
                      checks=c(breakpoint=FALSE))
 #> [precipQC] Starting daily QC for 400 observations at 3 station(s) ...
-#> [precipQC] Using serial backend with 1 worker(s) across 1 node(s): runnervm0hi8g.
+#> [precipQC] Using serial backend with 1 worker(s) across 1 node(s): runnervmee2he.
 #> [precipQC] Spatial screening uses up to 200 candidate(s) and 2048 timestamp(s) per target.
 #> [precipQC] Running physical-range check ...
 #> [precipQC] Running copied-block check ...
@@ -561,10 +689,17 @@ qc <- precipQC_daily(pcp, metadata=meta, station.id="code",
 #> [precipQC] Running persistence check ...
 #> [precipQC] Running accumulated-total check ...
 #> [precipQC] Running weekday false-zero check ...
+#> [precipQC] Running SC-PREC4SA zero-repetition check ...
+#> [precipQC] Running SC-PREC4SA subsequent-month duplicate check ...
+#> [precipQC] Running SC-PREC4SA year-month duplicate check ...
+#> [precipQC] Running SC-PREC4SA iterative z-score check ...
+#> [precipQC] Running SC-PREC4SA unique/dry-value check ...
+#> [precipQC] Running SC-PREC4SA enhanced station diagnostics ...
 #> [precipQC] Running spatial_1d spatial-consistency check ...
 #> [precipQC] Running spatial_3d spatial-consistency check ...
 #> [precipQC] Running spatial_7d spatial-consistency check ...
 #> [precipQC] Running spatial dry-spell check ...
+#> [precipQC] Running SC-PREC4SA spatiotemporal-isolation check ...
 #> [precipQC] Combining evidence and station recommendations ...
 #> [precipQC] Completed daily QC: 1 accepted, 2 discarded; 299 flagged observation(s), 93 confirmed rejection(s).
 qc$station.summary
@@ -588,10 +723,42 @@ qc$station.summary
 #> A    suspicious fraction exceeds limit (tests: range, spatial_1d, spatial_3d)
 #> B suspicious fraction exceeds limit (tests: spatial_1d, spatial_3d, dryspell)
 #> C                                                    within acceptance limits
-#>                   suspicious.tests
-#> A    range, spatial_1d, spatial_3d
-#> B spatial_1d, spatial_3d, dryspell
-#> C                         dryspell
+#>                   suspicious.tests truncation.level truncation.assessed
+#> A    range, spatial_1d, spatial_3d                0               FALSE
+#> B spatial_1d, spatial_3d, dryspell                0               FALSE
+#> C                         dryspell                0               FALSE
+#>   truncation.longest.years truncation.border truncation.eligible
+#> A                        0                NA               FALSE
+#> B                        0                NA               FALSE
+#> C                        0                NA               FALSE
+#>   small_gaps.level small_gaps.assessed small_gaps.max.missing.bin.percent
+#> A                0               FALSE                                100
+#> B                0               FALSE                                100
+#> C                0               FALSE                                100
+#>   small_gaps.eligible weekly_cycle.level weekly_cycle.assessed
+#> A               FALSE                  0                 FALSE
+#> B               FALSE                  0                 FALSE
+#> C               FALSE                  0                 FALSE
+#>   weekly_cycle.significant.weekdays weekly_cycle.max.probability.difference
+#> A                                 1                               0.1754386
+#> B                                 0                               0.0000000
+#> C                                 0                               0.0000000
+#>   weekly_cycle.eligible precision.level precision.assessed
+#> A                 FALSE               0              FALSE
+#> B                 FALSE               0              FALSE
+#> C                 FALSE               0              FALSE
+#>   precision.dominant.pattern.fraction precision.eligible eligibility.level
+#> A                                   1              FALSE                 0
+#> B                                   1              FALSE                 0
+#> C                                   1              FALSE                 0
+#>   eligibility.assessed eligibility.eligible eligibility.calendar.days
+#> A                 TRUE                FALSE                         0
+#> B                 TRUE                FALSE                         0
+#> C                 TRUE                FALSE                         0
+#>   eligibility.longest.complete.run enhanced.level2.tests
+#> A                                1                  <NA>
+#> B                                1                  <NA>
+#> C                                1                  <NA>
 head(qc$suspicious)
 #>         time station  original spatial.estimate spatial.score n.tests
 #> 1 2018-01-03       A  0.000000                0       0.00000       1

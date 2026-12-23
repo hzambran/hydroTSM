@@ -13,7 +13,7 @@ discarding, and no files are written."><meta property="og:image" content="https:
 
     <a class="navbar-brand me-2" href="../index.html">hydroTSM</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.8-35</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.8-36</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -59,7 +59,11 @@ discarding, and no files are written.</p>
 <span>  checks<span class="op">=</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span>range<span class="op">=</span><span class="cn">TRUE</span>, duplicate<span class="op">=</span><span class="cn">TRUE</span>, frequency<span class="op">=</span><span class="cn">TRUE</span>, gap<span class="op">=</span><span class="cn">TRUE</span>,</span>
 <span>           climatology<span class="op">=</span><span class="cn">TRUE</span>, persistence<span class="op">=</span><span class="cn">TRUE</span>, accumulation<span class="op">=</span><span class="cn">TRUE</span>,</span>
 <span>           weekday<span class="op">=</span><span class="cn">TRUE</span>, spatial<span class="op">=</span><span class="op">!</span><span class="fu"><a href="https://rdrr.io/r/base/NULL.html" class="external-link">is.null</a></span><span class="op">(</span><span class="va">metadata</span><span class="op">)</span>, dryspell<span class="op">=</span><span class="cn">TRUE</span>,</span>
-<span>           breakpoint<span class="op">=</span><span class="cn">TRUE</span><span class="op">)</span>,</span>
+<span>           breakpoint<span class="op">=</span><span class="cn">TRUE</span>, zero.repetition<span class="op">=</span><span class="cn">TRUE</span>,</span>
+<span>           duplicate.month<span class="op">=</span><span class="cn">TRUE</span>, duplicate.yearmonth<span class="op">=</span><span class="cn">TRUE</span>, zscore<span class="op">=</span><span class="cn">TRUE</span>,</span>
+<span>           spatiotemporal<span class="op">=</span><span class="op">!</span><span class="fu"><a href="https://rdrr.io/r/base/NULL.html" class="external-link">is.null</a></span><span class="op">(</span><span class="va">metadata</span><span class="op">)</span>, unique.dry<span class="op">=</span><span class="cn">TRUE</span>,</span>
+<span>           truncation<span class="op">=</span><span class="cn">TRUE</span>, small.gaps<span class="op">=</span><span class="cn">TRUE</span>, weekly.cycle<span class="op">=</span><span class="cn">TRUE</span>,</span>
+<span>           precision<span class="op">=</span><span class="cn">TRUE</span><span class="op">)</span>,</span>
 <span>  lower<span class="op">=</span><span class="fl">0</span>, upper<span class="op">=</span><span class="fl">1825</span>, wet.threshold<span class="op">=</span><span class="fl">0.1</span>,</span>
 <span>  duplicate.min.month<span class="op">=</span><span class="fl">20L</span>, duplicate.min.year<span class="op">=</span><span class="fl">300L</span>,</span>
 <span>  duplicate.min.nonzero<span class="op">=</span><span class="fl">3L</span>,</span>
@@ -70,6 +74,15 @@ discarding, and no files are written.</p>
 <span>  persistence.threshold<span class="op">=</span><span class="fl">10</span>, persistence.run<span class="op">=</span><span class="fl">5L</span>,</span>
 <span>  weekday.min.wet<span class="op">=</span><span class="fl">20L</span>, weekday.alpha<span class="op">=</span><span class="fl">0.001</span>,</span>
 <span>  weekday.ratio<span class="op">=</span><span class="fl">0.5</span>,</span>
+<span>  zero.completeness<span class="op">=</span><span class="fl">0.85</span>, zero.iqr<span class="op">=</span><span class="fl">6</span>,</span>
+<span>  sequence.max.lag<span class="op">=</span><span class="fl">11L</span>, sequence.min.equal<span class="op">=</span><span class="fl">10L</span>,</span>
+<span>  sequence.min.correlation<span class="op">=</span><span class="fl">0.3</span>, sequence.dry.threshold<span class="op">=</span><span class="fl">0.5</span>,</span>
+<span>  zscore.window<span class="op">=</span><span class="fl">15L</span>, zscore.z<span class="op">=</span><span class="fl">9</span>, zscore.min.years<span class="op">=</span><span class="fl">10L</span>,</span>
+<span>  zscore.iterations<span class="op">=</span><span class="fl">3L</span>, unique.min<span class="op">=</span><span class="fl">15L</span>,</span>
+<span>  unique.dry.fraction<span class="op">=</span><span class="fl">0.995</span>, enhanced.completeness<span class="op">=</span><span class="fl">0.8</span>,</span>
+<span>  enhanced.min.calendar.years<span class="op">=</span><span class="fl">10L</span>,</span>
+<span>  enhanced.min.consecutive.years<span class="op">=</span><span class="fl">5L</span>, enhanced.annual.days<span class="op">=</span><span class="fl">255L</span>,</span>
+<span>  spatiotemporal.prob<span class="op">=</span><span class="fl">0.9999</span>,</span>
 <span>  spatial.days<span class="op">=</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">1L</span>, <span class="fl">3L</span>, <span class="fl">7L</span><span class="op">)</span>, spatial.cr<span class="op">=</span><span class="fl">3</span>,</span>
 <span>  n.neighbours<span class="op">=</span><span class="fl">10L</span>, max.distance<span class="op">=</span><span class="fl">400</span>, min.neighbours<span class="op">=</span><span class="fl">2L</span>,</span>
 <span>  min.overlap<span class="op">=</span><span class="fl">30L</span>, min.correlation<span class="op">=</span><span class="fl">0</span>,</span>
@@ -81,6 +94,10 @@ discarding, and no files are written.</p>
 <span>  elevation<span class="op">=</span><span class="cn">NULL</span>, elevation.scale<span class="op">=</span><span class="fl">500</span>, max.candidates<span class="op">=</span><span class="fl">200L</span>,</span>
 <span>  selection.samples<span class="op">=</span><span class="fl">2048L</span>, verbose<span class="op">=</span><span class="cn">TRUE</span>, ncores<span class="op">=</span><span class="fl">1L</span>,</span>
 <span>  parallel.type<span class="op">=</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"socket"</span>, <span class="st">"fork"</span>, <span class="st">"serial"</span><span class="op">)</span>, cluster.nodes<span class="op">=</span><span class="cn">NULL</span>,</span>
+<span>  gap.fill<span class="op">=</span><span class="cn">FALSE</span>, rv.radii<span class="op">=</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">175</span>, <span class="fl">275</span>, <span class="fl">650</span><span class="op">)</span>,</span>
+<span>  rv.min.neighbours<span class="op">=</span><span class="fl">8L</span>, rv.max.neighbours<span class="op">=</span><span class="fl">16L</span>,</span>
+<span>  rv.wet.probability<span class="op">=</span><span class="fl">0.5</span>, rv.covariates<span class="op">=</span><span class="cn">NULL</span>,</span>
+<span>  rv.fill.rejected<span class="op">=</span><span class="cn">TRUE</span>,</span>
 <span>  from<span class="op">=</span><span class="fu"><a href="https://rdrr.io/r/stats/start.html" class="external-link">start</a></span><span class="op">(</span><span class="va">x</span><span class="op">)</span>, to<span class="op">=</span><span class="fu"><a href="https://rdrr.io/r/stats/start.html" class="external-link">end</a></span><span class="op">(</span><span class="va">x</span><span class="op">)</span></span>
 <span><span class="op">)</span></span></code></pre></div>
     </div>
@@ -99,7 +116,9 @@ preserved in the accepted and discarded metadata outputs. When supplied, it
 must contain the identifier, longitude, and latitude fields selected by
 <code>station.id</code> and <code>coords</code>. Rows may be in any order and extra
 stations are allowed. When <code>NULL</code>, spatial tests retain the
-correlation-only behaviour and generated station metadata are returned.</p></dd>
+correlation-only behaviour and generated station metadata are returned.
+Reference-value gap filling requires supplied metadata and usable coordinates
+for the target and its reference stations.</p></dd>
 
   <dt id="arg-station-id">station.id<a class="anchor" aria-label="anchor" href="#arg-station-id"></a></dt>
 <dd><p>Character string naming the metadata column that contains the column names of
@@ -128,9 +147,14 @@ difference more influence. The argument has no effect when
 <dd><p>Named logical vector. Any subset of <code>"range"</code>, <code>"climatology"</code>,
 <code>"duplicate"</code>, <code>"frequency"</code>, <code>"gap"</code>,
 <code>"persistence"</code>, <code>"accumulation"</code>, <code>"weekday"</code>,
-<code>"spatial"</code>, <code>"dryspell"</code>, and <code>"breakpoint"</code> can be supplied
-to override the defaults. All checks except <code>"spatial"</code> are active by
-default; <code>"spatial"</code> defaults to <code>!is.null(metadata)</code>.</p></dd>
+<code>"spatial"</code>, <code>"dryspell"</code>, <code>"breakpoint"</code>,
+<code>"zero.repetition"</code>, <code>"duplicate.month"</code>,
+<code>"duplicate.yearmonth"</code>, <code>"zscore"</code>,
+<code>"spatiotemporal"</code>, <code>"unique.dry"</code>, <code>"truncation"</code>,
+<code>"small.gaps"</code>, <code>"weekly.cycle"</code>, and <code>"precision"</code> can be
+supplied to override the defaults. All checks except <code>"spatial"</code> and
+<code>"spatiotemporal"</code> are active by default; those two default to
+<code>!is.null(metadata)</code>.</p></dd>
 
   <dt id="arg-duplicate-min-month-duplicate-min-year-duplicate-min-nonzero">duplicate.min.month, duplicate.min.year, duplicate.min.nonzero<a class="anchor" aria-label="anchor" href="#arg-duplicate-min-month-duplicate-min-year-duplicate-min-nonzero"></a></dt>
 <dd><p>Minimum complete paired month positions, complete paired year positions, and
@@ -187,6 +211,44 @@ occurrence among the seven weekdays.</p></dd>
 <dd><p>Maximum ratio of observed to expected wet days used to identify an
 under-recorded weekday after the overall weekday test is significant. It must
 be in <code>(0, 1)</code>.</p></dd>
+
+  <dt id="arg-zero-completeness-zero-iqr">zero.completeness, zero.iqr<a class="anchor" aria-label="anchor" href="#arg-zero-completeness-zero-iqr"></a></dt>
+<dd><p>Minimum observed fraction for an annual zero-frequency assessment and the
+number of interquartile ranges around the climatological median used by
+SC-PREC4SA SQC-02.</p></dd>
+
+  <dt id="arg-sequence-max-lag-sequence-min-equal-sequence-min-correlation-sequence-dry-threshold">sequence.max.lag, sequence.min.equal, sequence.min.correlation,
+        sequence.dry.threshold<a class="anchor" aria-label="anchor" href="#arg-sequence-max-lag-sequence-min-equal-sequence-min-correlation-sequence-dry-threshold"></a></dt>
+<dd><p>Maximum subsequent months or years examined, minimum equal paired non-dry
+daily values, minimum paired-block correlation, and depth below which values
+are treated as dry in SC-PREC4SA SQC-03 and SQC-04.</p></dd>
+
+  <dt id="arg-zscore-window-zscore-z-zscore-min-years-zscore-iterations">zscore.window, zscore.z, zscore.min.years, zscore.iterations<a class="anchor" aria-label="anchor" href="#arg-zscore-window-zscore-z-zscore-min-years-zscore-iterations"></a></dt>
+<dd><p>Calendar-day half-window, standard-deviation multiplier, minimum distinct
+reference years, and iterative passes for SC-PREC4SA SQC-05. The paper's
+multiplier of nine is tripled internally when no more than five percent of
+finite observations are wet.</p></dd>
+
+  <dt id="arg-unique-min-unique-dry-fraction">unique.min, unique.dry.fraction<a class="anchor" aria-label="anchor" href="#arg-unique-min-unique-dry-fraction"></a></dt>
+<dd><p>Minimum distinct finite values and maximum fraction below 0.5 mm/day for the
+SC-PREC4SA unique/full-dry station screen (SQC-07).</p></dd>
+
+  <dt id="arg-enhanced-completeness">enhanced.completeness<a class="anchor" aria-label="anchor" href="#arg-enhanced-completeness"></a></dt>
+<dd><p>Minimum finite fraction within a year used by the enhanced small-gap and
+rounding/precision diagnostics.</p></dd>
+
+  <dt id="arg-enhanced-min-calendar-years-enhanced-min-consecutive-years-enhanced-annual-days">enhanced.min.calendar.years, enhanced.min.consecutive.years,
+        enhanced.annual.days<a class="anchor" aria-label="anchor" href="#arg-enhanced-min-calendar-years-enhanced-min-consecutive-years-enhanced-annual-days"></a></dt>
+<dd><p>Eligibility controls applied before enhanced QC: required observations for
+each of the 365 non-leap calendar days, required consecutive qualifying
+years, and the number of finite days that makes a year qualify. The defaults
+reproduce the article's 10-year-per-calendar-day and five consecutive years
+with at least 255 days criteria.</p></dd>
+
+  <dt id="arg-spatiotemporal-prob">spatiotemporal.prob<a class="anchor" aria-label="anchor" href="#arg-spatiotemporal-prob"></a></dt>
+<dd><p>Upper empirical probability for target–neighbour and adjacent-day
+differences in SC-PREC4SA SQC-06. Five located neighbours within
+<code>max.distance</code> are required.</p></dd>
 
   <dt id="arg-spatial-days">spatial.days<a class="anchor" aria-label="anchor" href="#arg-spatial-days"></a></dt>
 <dd><p>Positive integers giving the rolling accumulation durations, in days, at
@@ -316,6 +378,33 @@ This argument is invalid with <code>parallel.type="fork"</code> or <code>"serial
 Remote hosts require non-interactive access, compatible R installations, and
 the same hydroTSM version in a visible or shared library.</p></dd>
 
+  <dt id="arg-gap-fill">gap.fill<a class="anchor" aria-label="anchor" href="#arg-gap-fill"></a></dt>
+<dd><p>Logical. If <code>TRUE</code>, missing values are filled after QC with local
+reference values (RVs). Confirmed rejected observations are also eligible
+when <code>rv.fill.rejected=TRUE</code>. The default <code>FALSE</code> performs QC only.</p></dd>
+
+  <dt id="arg-rv-radii">rv.radii<a class="anchor" aria-label="anchor" href="#arg-rv-radii"></a></dt>
+<dd><p>Positive search radii in km used sequentially by RV gap filling. The defaults
+are the SC-PREC4SA cycles of 175, 275, and 650 km.</p></dd>
+
+  <dt id="arg-rv-min-neighbours-rv-max-neighbours">rv.min.neighbours, rv.max.neighbours<a class="anchor" aria-label="anchor" href="#arg-rv-min-neighbours-rv-max-neighbours"></a></dt>
+<dd><p>Minimum and maximum simultaneously available reference stations for each
+target day. SC-PREC4SA used 8 and 16, respectively.</p></dd>
+
+  <dt id="arg-rv-wet-probability">rv.wet.probability<a class="anchor" aria-label="anchor" href="#arg-rv-wet-probability"></a></dt>
+<dd><p>Wet-occurrence probability above which the fitted positive magnitude is used;
+otherwise the RV is zero.</p></dd>
+
+  <dt id="arg-rv-covariates">rv.covariates<a class="anchor" aria-label="anchor" href="#arg-rv-covariates"></a></dt>
+<dd><p><code>NULL</code> to use longitude, latitude, and the selected elevation field, or
+a character vector selecting numeric metadata fields for the local RV models.
+Rows with incomplete selected covariates cannot be targets or references.</p></dd>
+
+  <dt id="arg-rv-fill-rejected">rv.fill.rejected<a class="anchor" aria-label="anchor" href="#arg-rv-fill-rejected"></a></dt>
+<dd><p>Logical. If <code>TRUE</code>, confirmed observation-level rejections are set aside
+before RV estimation and filled together with original gaps. If <code>FALSE</code>,
+only original missing values are filled.</p></dd>
+
   <dt id="arg-from-to">from, to<a class="anchor" aria-label="anchor" href="#arg-from-to"></a></dt>
 <dd><p>Starting and ending bounds used by <code>window</code> to subset <code>x</code> before
 validation and QC. Values must be compatible with the time-index class, lie
@@ -402,6 +491,16 @@ Relative candidate/reference comparisons are also supported by Stepanek et
   multiple evidence follows Stepanek et al. (2009). The breakpoint is
   diagnostic by default because station moves, equipment changes, and true
   climatic changes can produce similar signals.</p></li>
+<li><p><em>SC-PREC4SA standard and enhanced QC</em>: annual zero frequency,
+  subsequent-month and same-month/subsequent-year duplicates, iterative
+  moving-calendar z scores, five-neighbour spatiotemporal isolation, and
+  unique/full-dry screens complement the existing tests. Enhanced diagnostics
+  assign levels 0–2 for truncation, small gaps, weekday cycles, and
+  rounding/precision. Level 2 in the first three contributes a station
+  discard reason; precision remains diagnostic, matching the paper's final
+  selection rule. Enhanced levels are assessed only after standard flags are
+  set aside and both published record-length criteria are met. See
+  <code><a href="precipQC_scprec4sa.html">precipQC_scprec4sa</a></code>.</p></li>
 </ol><p>Convective precipitation can be genuinely local. Therefore a spatial flag by
 itself is labelled for review, and default correction is disabled. Confirmed
 rejection requires either a hard physical/recording test or at least
@@ -416,6 +515,8 @@ proximity cannot be verified.</p>
 <li><p><code>accepted.data</code>: unmodified daily series for accepted stations;</p></li>
 <li><p><code>accepted.corrected</code>: accepted-station series after the requested
   correction policy;</p></li>
+<li><p><code>accepted.gapfilled</code>: accepted-station series after optional RV
+  gap filling, or <code>NULL</code>;</p></li>
 <li><p><code>suspicious</code>: one row per flagged station-time value, including
   the tests, evidence count, action, spatial estimate, and correction;</p></li>
 <li><p><code>corrections</code>: an audit table of changed values;</p></li>
@@ -425,8 +526,10 @@ proximity cannot be verified.</p>
   point decisions;</p></li>
 <li><p><code>station.summary</code>: completeness, review and suspicious fractions,
   the tests associated with confirmed suspicious observations in
-  <code>suspicious.tests</code>, breakpoint diagnostics, recommendation, and reason;
-  and</p></li>
+  <code>suspicious.tests</code>, breakpoint diagnostics, recommendation, and reason;</p></li>
+<li><p><code>enhanced</code>: SC-PREC4SA enhanced station diagnostic tables;</p></li>
+<li><p><code>gapfill</code>: the complete <code><a href="precipQC_rv.html">precipQC_rv</a></code> audit object,
+  or <code>NULL</code>; and</p></li>
 <li><p><code>breakpoint</code>, spatial diagnostics, neighbours, and settings.</p></li>
 </ul></div>
     <div class="section level2">
@@ -466,6 +569,9 @@ missing data reconstruction using MICE on large precipitation datasets.
 <p>Serrano-Notivoli, R. and Tejedor, E. (2021). From rain to data: a review of the
 creation of monthly and daily station-based gridded precipitation datasets.
 <em>WIREs Water</em>, 8, e1555.</p>
+<p>Huerta, A., Serrano-Notivoli, R. and Broennimann, S. (2025). A serially
+complete daily precipitation dataset for South America (SC-PREC4SA).
+<em>Scientific Data</em>, 12, 1006. doi:10.1038/s41597-025-05312-1.</p>
     </div>
     <div class="section level2">
     <h2 id="author">Author<a class="anchor" aria-label="anchor" href="#author"></a></h2>
@@ -475,7 +581,8 @@ creation of monthly and daily station-based gridded precipitation datasets.
     <h2 id="see-also">See also<a class="anchor" aria-label="anchor" href="#see-also"></a></h2>
     <div class="dont-index"><p><code><a href="precipQC.html">precipQC</a></code>, <code><a href="precipQC_subdaily.html">precipQC_subdaily</a></code>,
 <code><a href="precipQC_tests.html">precipQC_range</a></code>, <code><a href="precipQC_tests.html">precipQC_weekday</a></code>,
-<code><a href="precipQC_tests.html">precipQC_spatial</a></code>, <code><a href="precipQC-class.html">plot.precipQC</a></code>,
+<code><a href="precipQC_tests.html">precipQC_spatial</a></code>, <code><a href="precipQC_scprec4sa.html">precipQC_scprec4sa</a></code>,
+<code><a href="precipQC_rv.html">precipQC_rv</a></code>, <code><a href="precipQC-class.html">plot.precipQC</a></code>,
 <code><a href="https://rdrr.io/pkg/zoo/man/zoo.html" class="external-link">zoo</a></code></p></div>
     </div>
 
@@ -500,7 +607,7 @@ creation of monthly and daily station-based gridded precipitation datasets.
 <span class="r-in"><span>                     elevation<span class="op">=</span><span class="st">"altitude_m"</span>, min.years<span class="op">=</span><span class="fl">0</span>,</span></span>
 <span class="r-in"><span>                     checks<span class="op">=</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span>breakpoint<span class="op">=</span><span class="cn">FALSE</span><span class="op">)</span><span class="op">)</span></span></span>
 <span class="r-msg co"><span class="r-pr">#&gt;</span> [precipQC] Starting daily QC for 400 observations at 3 station(s) ...</span>
-<span class="r-msg co"><span class="r-pr">#&gt;</span> [precipQC] Using serial backend with 1 worker(s) across 1 node(s): runnervm0hi8g.</span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span> [precipQC] Using serial backend with 1 worker(s) across 1 node(s): runnervmee2he.</span>
 <span class="r-msg co"><span class="r-pr">#&gt;</span> [precipQC] Spatial screening uses up to 200 candidate(s) and 2048 timestamp(s) per target.</span>
 <span class="r-msg co"><span class="r-pr">#&gt;</span> [precipQC] Running physical-range check ...</span>
 <span class="r-msg co"><span class="r-pr">#&gt;</span> [precipQC] Running copied-block check ...</span>
@@ -510,10 +617,17 @@ creation of monthly and daily station-based gridded precipitation datasets.
 <span class="r-msg co"><span class="r-pr">#&gt;</span> [precipQC] Running persistence check ...</span>
 <span class="r-msg co"><span class="r-pr">#&gt;</span> [precipQC] Running accumulated-total check ...</span>
 <span class="r-msg co"><span class="r-pr">#&gt;</span> [precipQC] Running weekday false-zero check ...</span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span> [precipQC] Running SC-PREC4SA zero-repetition check ...</span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span> [precipQC] Running SC-PREC4SA subsequent-month duplicate check ...</span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span> [precipQC] Running SC-PREC4SA year-month duplicate check ...</span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span> [precipQC] Running SC-PREC4SA iterative z-score check ...</span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span> [precipQC] Running SC-PREC4SA unique/dry-value check ...</span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span> [precipQC] Running SC-PREC4SA enhanced station diagnostics ...</span>
 <span class="r-msg co"><span class="r-pr">#&gt;</span> [precipQC] Running spatial_1d spatial-consistency check ...</span>
 <span class="r-msg co"><span class="r-pr">#&gt;</span> [precipQC] Running spatial_3d spatial-consistency check ...</span>
 <span class="r-msg co"><span class="r-pr">#&gt;</span> [precipQC] Running spatial_7d spatial-consistency check ...</span>
 <span class="r-msg co"><span class="r-pr">#&gt;</span> [precipQC] Running spatial dry-spell check ...</span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span> [precipQC] Running SC-PREC4SA spatiotemporal-isolation check ...</span>
 <span class="r-msg co"><span class="r-pr">#&gt;</span> [precipQC] Combining evidence and station recommendations ...</span>
 <span class="r-msg co"><span class="r-pr">#&gt;</span> [precipQC] Completed daily QC: 1 accepted, 2 discarded; 299 flagged observation(s), 93 confirmed rejection(s).</span>
 <span class="r-in"><span><span class="va">qc</span><span class="op">$</span><span class="va">station.summary</span></span></span>
@@ -537,10 +651,42 @@ creation of monthly and daily station-based gridded precipitation datasets.
 <span class="r-out co"><span class="r-pr">#&gt;</span> A    suspicious fraction exceeds limit (tests: range, spatial_1d, spatial_3d)</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> B suspicious fraction exceeds limit (tests: spatial_1d, spatial_3d, dryspell)</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> C                                                    within acceptance limits</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>                   suspicious.tests</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> A    range, spatial_1d, spatial_3d</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> B spatial_1d, spatial_3d, dryspell</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> C                         dryspell</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>                   suspicious.tests truncation.level truncation.assessed</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> A    range, spatial_1d, spatial_3d                0               FALSE</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> B spatial_1d, spatial_3d, dryspell                0               FALSE</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> C                         dryspell                0               FALSE</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   truncation.longest.years truncation.border truncation.eligible</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> A                        0                NA               FALSE</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> B                        0                NA               FALSE</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> C                        0                NA               FALSE</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   small_gaps.level small_gaps.assessed small_gaps.max.missing.bin.percent</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> A                0               FALSE                                100</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> B                0               FALSE                                100</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> C                0               FALSE                                100</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   small_gaps.eligible weekly_cycle.level weekly_cycle.assessed</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> A               FALSE                  0                 FALSE</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> B               FALSE                  0                 FALSE</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> C               FALSE                  0                 FALSE</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   weekly_cycle.significant.weekdays weekly_cycle.max.probability.difference</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> A                                 1                               0.1754386</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> B                                 0                               0.0000000</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> C                                 0                               0.0000000</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   weekly_cycle.eligible precision.level precision.assessed</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> A                 FALSE               0              FALSE</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> B                 FALSE               0              FALSE</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> C                 FALSE               0              FALSE</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   precision.dominant.pattern.fraction precision.eligible eligibility.level</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> A                                   1              FALSE                 0</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> B                                   1              FALSE                 0</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> C                                   1              FALSE                 0</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   eligibility.assessed eligibility.eligible eligibility.calendar.days</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> A                 TRUE                FALSE                         0</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> B                 TRUE                FALSE                         0</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> C                 TRUE                FALSE                         0</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   eligibility.longest.complete.run enhanced.level2.tests</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> A                                1                  &lt;NA&gt;</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> B                                1                  &lt;NA&gt;</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> C                                1                  &lt;NA&gt;</span>
 <span class="r-in"><span><span class="fu"><a href="https://rdrr.io/r/utils/head.html" class="external-link">head</a></span><span class="op">(</span><span class="va">qc</span><span class="op">$</span><span class="va">suspicious</span><span class="op">)</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>         time station  original spatial.estimate spatial.score n.tests</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> 1 2018-01-03       A  0.000000                0       0.00000       1</span>

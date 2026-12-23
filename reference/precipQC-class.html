@@ -9,7 +9,7 @@ precipQC_daily, and precipQC_subdaily."><meta property="og:image" content="https
 
     <a class="navbar-brand me-2" href="../index.html">hydroTSM</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.8-35</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.8-36</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -89,6 +89,12 @@ When a station exceeds <code>max.suspicious</code>, the same names are appended 
 its recommendation <code>reason</code>. Review-only flags are not included. These
 diagnostics are also propagated to <code>accepted.metadata</code> and
 <code>discarded.metadata</code>.</p>
+<p>Daily results also contain <code>enhanced</code>, with SC-PREC4SA station-level
+diagnostic tables. The corresponding <code>*.level</code> columns and
+<code>enhanced.level2.tests</code> are copied to <code>station.summary</code> and station
+metadata. When RV gap filling was requested, <code>gapfill</code> preserves every
+prediction diagnostic and <code>accepted.gapfilled</code> contains the accepted
+filled series; neither component is written to disk.</p>
 <p>Because an unquoted hyphen is the subtraction operator in R, use
 <code>?precipQC_class</code>, <code>?`precipQC-class`</code>, or
 <code>help("precipQC-class")</code> to open this page.</p>
@@ -107,7 +113,7 @@ device.</p>
     <h2 id="see-also">See also<a class="anchor" aria-label="anchor" href="#see-also"></a></h2>
     <div class="dont-index"><p><code><a href="precipQC.html">precipQC</a></code>, <code><a href="precipQC_daily.html">precipQC_daily</a></code>,
 <code><a href="precipQC_subdaily.html">precipQC_subdaily</a></code>,
-<code><a href="precipQC_tests.html">precipQC_range</a></code></p></div>
+<code><a href="precipQC_tests.html">precipQC_range</a></code>, <code><a href="precipQC_rv.html">precipQC_rv</a></code></p></div>
     </div>
 
   </main><aside class="col-md-3"><nav id="toc" aria-label="Table of contents"><h2>On this page</h2>
